@@ -1,6 +1,7 @@
 import { extractText, getDocumentProxy } from 'unpdf';
 import mammoth from 'mammoth';
 import type { PayUnit, RoleType, WorkMode } from './recruiter';
+import { adjacencyPromptSummary } from './adjacency';
 
 export const MAX_JD_FILE_BYTES = 4 * 1024 * 1024;
 export const MAX_JD_TEXT_CHARS = 60_000;
@@ -294,6 +295,8 @@ Rules:
 - certifications = every certification mentioned, whether required, preferred or listed as an asset (for example ISTQB, ASQ, PMI-RMP, Six Sigma).
 - domain = industry or business domain (e.g. fintech, automotive, telecom).
 - roleTitle = the employer's job title, not a generic label.
+- Candidate adjacency context (use ONLY to recognise equivalent/adjacent terminology; ALWAYS extract the JD's own requirements; NEVER reject, omit or downgrade a role because an adjacent tool/title/stack is mentioned instead of an exact match):
+${adjacencyPromptSummary()}
 - Output JSON only.`;
 
 export async function extractJdWithLlm(text: string, sessionId: string): Promise<LlmResult> {

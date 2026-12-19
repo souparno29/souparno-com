@@ -197,6 +197,15 @@ The source lives in a public GitHub repo: `https://github.com/souparno29/souparn
 
 Results are `yes` (interested), `review` (Temporary-FT) or `no` (below threshold). Public results never expose thresholds, gaps or minimum pay expectations — declines are a polite “Thanks, I’ll pass for now”, and only `yes`/`review` get a résumé download and booking/contact action. `RECRUITER_BOOKING_URL` is the public 30-min booking link fallback. Optional `CALENDLY_ACCESS_TOKEN`: when present, positive results fetch real 30-minute slots from the Calendly API (`event_type_available_times`) and the chatbot books the chosen slot through `POST /invitees`, then shows the confirmation plus cancel/reschedule links. If the token is missing/lacks scope or no slots are returned, the result falls back to the public booking link (or contact-form link if no booking link is set).
 
+### Skill & title adjacency (no exact-keyword rejection)
+
+`src/lib/adjacency.ts` encodes the adjacent tools, platforms and role titles evidenced across the résumé knowledge base (cloud, IaC, containers, CI/CD, observability, messaging, testing/performance, APIs, data, AI, embedded release, plus TPM/Delivery, DevOps/Release/Platform and QA/Test title families).
+
+- **JD-extraction prompt:** includes the adjacency context so equivalent/adjacent terminology is recognised; it must still extract the JD's own requirements and must never reject or omit a role because the candidate has an adjacent stack.
+- **Résumé matching:** expands the role/JD query across adjacent groups — e.g. a JD asking for **AWS** also scores evidence in **GCP/GKE/OpenShift/Kubernetes/Terraform**, Jenkins vs GitHub Actions, Selenium vs Playwright, QA Architect vs Test Lead, etc.
+- **Acceptance decision:** tech stack never rejects a role. `evaluateFit` still decides only on role type, work arrangement and pay.
+- **Recruiter FAQ:** “Would he be open to AWS if he has GCP?” is answered from the same adjacency map — without inventing tools not evidenced in the résumé.
+
 ### Fit-check rules editor
 
 `/admin/settings/` → **Fit-check rules** edits the live policy without a redeploy:

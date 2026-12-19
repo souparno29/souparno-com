@@ -1,3 +1,5 @@
+import { ADJACENCY_GROUPS } from './adjacency';
+
 export type RoleType = 'full-time' | 'contract' | 'temporary-ft';
 export type WorkMode = 'remote' | 'hybrid' | 'onsite';
 export type PayUnit = 'yearly' | 'hourly';
@@ -215,9 +217,30 @@ function tokens(value: string): string[] {
     .filter((token) => token.length > 1 && !STOPWORDS.has(token));
 }
 
+function phrasePresent(haystack: string, phrase: string): boolean {
+  const needle = canonical(phrase);
+  if (!needle) return false;
+  return (` ${haystack} `).includes(` ${needle} `);
+}
+
+/**
+ * Expand a canonical query with adjacent terms from the verified skill/title map.
+ * A role asking for AWS should score resumes that evidence GCP/GKE (and vice versa);
+ * a "Test Lead" title should score QA/test-architecture resumes, etc.
+ */
+function expandWithAdjacency(text: string): string {
+  const additions: string[] = [];
+  for (const group of ADJACENCY_GROUPS) {
+    if (group.terms.some((term) => phrasePresent(text, term))) {
+      additions.push(...group.terms);
+    }
+  }
+  return additions.length ? `${text} ${canonical(additions.join(' '))}` : text;
+}
+
 function matchQuery(profile: RecruiterProfile): { text: string; roleTokens: Set<string> } {
   const roleTitle = profile.roleTitle || '';
-  const text = canonical(
+  const base = canonical(
     [
       roleTitle,
       profile.techStack,
@@ -228,7 +251,9 @@ function matchQuery(profile: RecruiterProfile): { text: string; roleTokens: Set<
       WORK_MODE_LABELS[profile.workMode],
     ].join(' ')
   );
-  return { text, roleTokens: new Set(tokens(roleTitle)) };
+  const text = expandWithAdjacency(base);
+  const expandedRole = expandWithAdjacency(canonical(roleTitle));
+  return { text, roleTokens: new Set(tokens(expandedRole)) };
 }
 
 export function scoreResume(resume: MatchableResume, profile: RecruiterProfile): number {
