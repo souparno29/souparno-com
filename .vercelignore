@@ -1,0 +1,17 @@
+README.md
+AGENTS.md
+*.md
+*.report.json
+*.ats-lint.json
+.git
+.gitignore
+node_modules
+.astro
+dist
+.env*
+.DS_Store
+
+private
+*.docx
+*.pages
+*.pdf

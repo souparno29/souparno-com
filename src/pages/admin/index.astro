@@ -1,0 +1,131 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminNav from '../../components/AdminNav.astro';
+import { authConfigured, getSessionFromCookies } from '../../lib/auth';
+
+const session = getSessionFromCookies(Astro.cookies);
+const configured = authConfigured();
+const error = Astro.url.searchParams.get('error');
+
+const errorMessage =
+  error === 'unauthorized'
+    ? 'That GitHub account is not on the admin allowlist.'
+    : error === 'not_configured'
+      ? 'GitHub OAuth is not configured yet.'
+      : error === 'oauth'
+        ? 'Sign-in could not be completed. Please try again.'
+        : null;
+---
+
+<Base title="Admin · Blog — Souparno Bandyopadhyay" description="Private writing dashboard." noindex={true} adminPage={true}>
+  <main id="main" class="admin-page">
+    <div class="wrap">
+      {session ? (
+        <div class="admin-shell">
+          <div class="admin-head">
+            <div>
+              <p class="mono-label">Admin · Blog</p>
+              <h1>Writing <em>studio.</em></h1>
+              <p class="admin-sub">Signed in as <strong>{session.login}</strong>. Drafts stay private until you publish them.</p>
+            </div>
+            <div class="admin-head-actions">
+              <a class="btn btn-ghost btn-small" href="/blog/" target="_blank" rel="noopener">View blog ↗</a>
+              <button class="btn btn-ghost btn-small" id="logout-btn" type="button">Log out</button>
+            </div>
+          </div>
+
+          <AdminNav />
+
+          <div class="admin-grid">
+            <form class="admin-form" id="post-form" novalidate>
+              <div class="admin-form-head">
+                <p class="mono-label" id="form-mode-label">New post</p>
+                <h2 id="form-heading">Write something.</h2>
+              </div>
+
+              <label class="admin-field">
+                <span>Title <span class="req">*</span></span>
+                <input type="text" id="post-title" name="title" maxlength="160" required placeholder="A clear, specific title">
+              </label>
+
+              <div class="admin-row">
+                <label class="admin-field">
+                  <span>Slug</span>
+                  <input type="text" id="post-slug" name="slug" maxlength="80" placeholder="auto-generated from title">
+                  <small>Lowercase letters, numbers and hyphens. Set on create; it cannot be changed later.</small>
+                </label>
+                <label class="admin-field">
+                  <span>Type</span>
+                  <select id="post-type" name="type">
+                    <option value="post">Note / article</option>
+                    <option value="link">Link + commentary</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="admin-field" id="url-field" hidden>
+                <span>Link URL <span class="req">*</span></span>
+                <input type="url" id="post-url" name="url" maxlength="2000" placeholder="https://example.com/article">
+              </label>
+
+              <label class="admin-field">
+                <span>Excerpt <span class="opt">optional</span></span>
+                <textarea id="post-excerpt" name="excerpt" rows="2" maxlength="320" placeholder="One or two lines for cards and search previews. Auto-generated if left blank."></textarea>
+              </label>
+
+              <label class="admin-field">
+                <span>Content <span class="req" id="content-req">*</span></span>
+                <textarea id="post-content" name="content" rows="14" maxlength="20000" placeholder="Write in Markdown — headings, lists, links, code fences and quotes all work. For a link post, this is optional commentary."></textarea>
+              </label>
+
+              <label class="admin-field">
+                <span>Tags <span class="opt">optional</span></span>
+                <input type="text" id="post-tags" name="tags" maxlength="300" placeholder="delivery, devops, ai (comma separated)">
+              </label>
+
+              <label class="admin-check">
+                <input type="checkbox" id="post-published" name="published">
+                <span>Publish publicly</span>
+              </label>
+
+              <div class="admin-form-actions">
+                <button class="btn btn-accent" type="submit" id="post-submit">Create post</button>
+                <button class="btn btn-ghost" type="button" id="post-cancel" hidden>Cancel edit</button>
+                <a class="text-link" id="view-post-link" href="#" target="_blank" rel="noopener" hidden>View public post ↗</a>
+              </div>
+
+              <p class="admin-status" id="post-status" role="status" aria-live="polite"></p>
+            </form>
+
+            <aside class="admin-side">
+              <div class="admin-list-head">
+                <div>
+                  <p class="mono-label">Your posts</p>
+                  <h2>All notes</h2>
+                </div>
+                <button class="btn btn-ghost btn-small" id="new-post-btn" type="button">New post</button>
+              </div>
+              <div class="admin-list" id="post-list">
+                <p class="admin-muted">Loading…</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      ) : (
+        <div class="admin-login">
+          <p class="mono-label">Admin</p>
+          <h1>Sign in to <em>write.</em></h1>
+          {errorMessage && <p class="admin-alert admin-alert-error">{errorMessage}</p>}
+          {configured ? (
+            <a class="btn btn-accent" href="/api/auth/login">Sign in with GitHub <span aria-hidden="true">→</span></a>
+          ) : (
+            <div class="admin-alert admin-alert-warn">
+              <strong>OAuth setup needed.</strong> Add <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code>, <code>AUTH_SECRET</code> and <code>ADMIN_GITHUB_LOGIN</code> to the environment, then re-deploy.
+            </div>
+          )}
+          <p class="admin-muted">Only the GitHub account on the allowlist can sign in. No passwords are stored here.</p>
+        </div>
+      )}
+    </div>
+  </main>
+</Base>

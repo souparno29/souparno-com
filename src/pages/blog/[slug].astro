@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPost } from '../../lib/posts';
+import { formatDate, renderMarkdown } from '../../lib/markdown';
+
+const slug = Astro.params.slug || '';
+let found = null;
+try {
+  found = await getPost(slug);
+} catch (error) {
+  console.error('[blog] failed to load post:', error instanceof Error ? error.message : 'unknown');
+}
+
+const post = found && found.published ? found : null;
+if (!post) Astro.response.status = 404;
+
+const html = post ? renderMarkdown(post.content) : '';
+const pageTitle = post ? `${post.title} — Souparno Bandyopadhyay` : 'Note not found — Souparno Bandyopadhyay';
+const description = post ? post.excerpt || `A note by Souparno Bandyopadhyay.` : 'The requested note could not be found.';
+---
+
+<Base title={pageTitle} description={description} canonicalPath={`/blog/${slug}/`} noindex={!post}>
+  <main id="main">
+    {post ? (
+      <article class="post-article">
+        <div class="wrap post-wrap">
+          <a class="back-link" href="/blog/">← All writing</a>
+
+          <header class="post-header">
+            <div class="post-top post-top-wide">
+              <time datetime={post.createdAt}>{formatDate(post.createdAt)}</time>
+              <span class="post-badge">{post.type === 'link' ? 'Link' : 'Note'}</span>
+            </div>
+            <h1>{post.title}</h1>
+            {post.excerpt && <p class="post-lede">{post.excerpt}</p>}
+            {post.tags.length > 0 && (
+              <div class="post-tags">
+                {post.tags.map((tag) => <span>#{tag}</span>)}
+              </div>
+            )}
+          </header>
+
+          {post.type === 'link' && post.url && (
+            <div class="link-cta">
+              <div class="link-cta-copy">
+                <p class="mono-label">External link</p>
+                <a href={post.url} target="_blank" rel="noopener noreferrer">{post.url}</a>
+              </div>
+              <a class="btn btn-accent" href={post.url} target="_blank" rel="noopener noreferrer">
+                Visit link <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          )}
+
+          {html && <div class="prose" set:html={html} />}
+
+          <footer class="post-footer">
+            <a class="back-link" href="/blog/">← Back to all writing</a>
+          </footer>
+        </div>
+      </article>
+    ) : (
+      <section class="section not-found">
+        <div class="wrap">
+          <p class="mono-label">404</p>
+          <h1>That note isn’t here.</h1>
+          <p>It may have been moved or unpublished.</p>
+          <a class="btn btn-accent" href="/blog/">Back to writing</a>
+        </div>
+      </section>
+    )}
+  </main>
+</Base>

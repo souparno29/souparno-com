@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminNav from '../../components/AdminNav.astro';
+import { authConfigured, getSessionFromCookies } from '../../lib/auth';
+
+const session = getSessionFromCookies(Astro.cookies);
+const configured = authConfigured();
+const error = Astro.url.searchParams.get('error');
+
+const errorMessage =
+  error === 'unauthorized'
+    ? 'That GitHub account is not on the admin allowlist.'
+    : error === 'not_configured'
+      ? 'GitHub OAuth is not configured yet.'
+      : error === 'oauth'
+        ? 'Sign-in could not be completed. Please try again.'
+        : null;
+---
+
+<Base title="Admin · Chatbot settings — Souparno Bandyopadhyay" description="Private recruiter chatbot settings and audit log." noindex={true} adminPage={true}>
+  <main id="main" class="admin-page">
+    <div class="wrap">
+      {session ? (
+        <div class="admin-shell">
+          <div class="admin-head">
+            <div>
+              <p class="mono-label">Admin · Chatbot</p>
+              <h1>Chatbot <em>settings.</em></h1>
+              <p class="admin-sub">Signed in as <strong>{session.login}</strong>. Fit-check rules, résumé library and recruiter audit log — all private.</p>
+            </div>
+            <div class="admin-head-actions">
+              <a class="btn btn-ghost btn-small" href="/recruiter/" target="_blank" rel="noopener">View recruiter chat ↗</a>
+              <button class="btn btn-ghost btn-small" id="logout-btn" type="button">Log out</button>
+            </div>
+          </div>
+
+          <AdminNav />
+
+          <section class="admin-resumes" id="fit-rules">
+            <div class="admin-list-head">
+              <div>
+                <p class="mono-label">Recruiter flow</p>
+                <h2>Fit-check rules</h2>
+                <p class="admin-muted">Changes apply immediately to the recruiter chat — no redeploy needed. Thresholds are annual CAD equivalents; hourly offers are annualised at 2,080 hours.</p>
+              </div>
+            </div>
+            <form class="admin-form" id="policy-form" novalidate>
+              <div class="admin-row">
+                <label class="admin-field">
+                  <span>Base annual pay (CAD) <span class="req">*</span></span>
+                  <input type="number" id="policy-base" min="0" max="5000000" step="1000" required>
+                </label>
+                <label class="admin-check policy-accept">
+                  <input type="checkbox" id="policy-accept">
+                  <span>Accept any job (override all pay thresholds)</span>
+                </label>
+              </div>
+
+              <div class="policy-grid">
+                <div class="policy-grid-head">
+                  <span>Role type</span><span>Remote</span><span>Hybrid</span><span>On-site</span>
+                </div>
+                <div class="policy-row">
+                  <strong>Full-time</strong>
+                  <label><span class="sr-only">Full-time remote multiplier</span><input type="number" id="policy-ft-remote" min="0" max="10" step="0.01" required></label>
+                  <label><span class="sr-only">Full-time hybrid multiplier</span><input type="number" id="policy-ft-hybrid" min="0" max="10" step="0.01" required></label>
+                  <label><span class="sr-only">Full-time on-site multiplier</span><input type="number" id="policy-ft-onsite" min="0" max="10" step="0.01" required></label>
+                </div>
+                <div class="policy-row">
+                  <strong>Contract</strong>
+                  <label><span class="sr-only">Contract remote multiplier</span><input type="number" id="policy-contract-remote" min="0" max="10" step="0.01" required></label>
+                  <label><span class="sr-only">Contract hybrid multiplier</span><input type="number" id="policy-contract-hybrid" min="0" max="10" step="0.01" required></label>
+                  <label><span class="sr-only">Contract on-site multiplier</span><input type="number" id="policy-contract-onsite" min="0" max="10" step="0.01" required></label>
+                </div>
+                <div class="policy-row">
+                  <strong>Temporary-FT</strong>
+                  <label><span class="sr-only">Temporary-FT remote multiplier</span><input type="number" id="policy-temp-remote" min="0" max="10" step="0.01" required></label>
+                  <label><span class="sr-only">Temporary-FT hybrid multiplier</span><input type="number" id="policy-temp-hybrid" min="0" max="10" step="0.01" required></label>
+                  <label><span class="sr-only">Temporary-FT on-site multiplier</span><input type="number" id="policy-temp-onsite" min="0" max="10" step="0.01" required></label>
+                </div>
+              </div>
+
+              <label class="admin-check">
+                <input type="checkbox" id="policy-temp">
+                <span>Always review Temporary-FT roles (lowest preference, never auto-rejected)</span>
+              </label>
+
+              <p class="policy-preview" id="policy-preview"></p>
+
+              <div class="admin-form-actions">
+                <button class="btn btn-accent" type="submit" id="policy-save">Save fit rules</button>
+                <button class="btn btn-ghost" type="button" id="policy-reset">Load defaults</button>
+              </div>
+              <p class="admin-status" id="policy-status" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="admin-resumes" id="resume-library">
+            <div class="admin-list-head">
+              <div>
+                <p class="mono-label">Recruiter flow</p>
+                <h2>Resume library</h2>
+                <p class="admin-muted">Tagged PDFs for the recruiter fit check. Matching uses these tags plus the résumé title against the role title and mandatory requirements.</p>
+              </div>
+            </div>
+            <div class="admin-grid admin-resume-grid">
+              <form class="admin-form" id="resume-form" novalidate>
+                <div class="admin-form-head">
+                  <p class="mono-label">Upload resume</p>
+                  <h2>Add a PDF.</h2>
+                </div>
+                <label class="admin-field">
+                  <span>Title <span class="req">*</span></span>
+                  <input type="text" id="resume-title" name="title" maxlength="140" required placeholder="e.g. QA Architect — Quality Engineering Resume">
+                </label>
+                <label class="admin-field">
+                  <span>Slug <span class="opt">optional</span></span>
+                  <input type="text" id="resume-slug" name="slug" maxlength="80" placeholder="auto-generated from title">
+                  <small>Lowercase letters, numbers and hyphens. Cannot be changed after upload.</small>
+                </label>
+                <label class="admin-field">
+                  <span>Tags <span class="req">*</span></span>
+                  <textarea id="resume-tags" name="tags" rows="3" maxlength="1000" required placeholder="qa architect, selenium, playwright, test architecture, api testing"></textarea>
+                  <small>Comma-separated. Include role titles and skills — e.g. devops manager, release engineering, terraform, jenkins.</small>
+                </label>
+                <label class="admin-field">
+                  <span>PDF file <span class="req">*</span></span>
+                  <input type="file" id="resume-file" name="file" accept=".pdf,application/pdf" required>
+                  <small>PDF only, max 4 MB. Sent only as a signed private download after a recruiter passes the fit check.</small>
+                </label>
+                <div class="admin-form-actions">
+                  <button class="btn btn-accent" type="submit" id="resume-submit">Upload resume</button>
+                </div>
+                <p class="admin-status" id="resume-status" role="status" aria-live="polite"></p>
+              </form>
+              <aside class="admin-side">
+                <div class="admin-list-head">
+                  <div>
+                    <p class="mono-label">Library</p>
+                    <h2>Tagged résumés</h2>
+                  </div>
+                </div>
+                <div class="admin-list" id="resume-list">
+                  <p class="admin-muted">Loading…</p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="admin-resumes" id="audit-log">
+            <div class="admin-list-head">
+              <div>
+                <p class="mono-label">Audit log</p>
+                <h2>Recruiter activity</h2>
+                <p class="admin-muted">Private record of who reached out (name + firm captured at chat start), the role and company, decision, résumé matched/downloaded, and meeting booked. No raw JD text is stored.</p>
+              </div>
+            </div>
+            <div class="audit-toolbar">
+              <label class="admin-field audit-search">
+                <span>Search</span>
+                <input type="search" id="audit-search" placeholder="Name, firm, employer, role, résumé">
+              </label>
+              <label class="admin-field audit-filter">
+                <span>Decision</span>
+                <select id="audit-decision">
+                  <option value="">All decisions</option>
+                  <option value="yes">Interested (yes)</option>
+                  <option value="review">Review (Temporary-FT)</option>
+                  <option value="no">Declined (no)</option>
+                </select>
+              </label>
+              <button class="btn btn-ghost btn-small audit-refresh" id="audit-refresh" type="button">Refresh</button>
+            </div>
+            <div class="admin-list audit-list" id="audit-list">
+              <p class="admin-muted">Loading…</p>
+            </div>
+          </section>
+        </div>
+      ) : (
+        <div class="admin-login">
+          <p class="mono-label">Admin</p>
+          <h1>Sign in to <em>manage.</em></h1>
+          {errorMessage && <p class="admin-alert admin-alert-error">{errorMessage}</p>}
+          {configured ? (
+            <a class="btn btn-accent" href="/api/auth/login">Sign in with GitHub <span aria-hidden="true">→</span></a>
+          ) : (
+            <div class="admin-alert admin-alert-warn">
+              <strong>OAuth setup needed.</strong> Add <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code>, <code>AUTH_SECRET</code> and <code>ADMIN_GITHUB_LOGIN</code> to the environment, then re-deploy.
+            </div>
+          )}
+          <p class="admin-muted">Only the GitHub account on the allowlist can sign in. No passwords are stored here.</p>
+        </div>
+      )}
+    </div>
+  </main>
+</Base>

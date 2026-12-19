@@ -1,0 +1,355 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="How I Built This Site — Souparno Bandyopadhyay"
+  description="A hands-on case study in agentic development: Astro on Vercel, custom domain DNS that keeps email intact, GitHub OAuth 2.0, private Vercel Blob storage, and a zero-cost deployment workflow — built with practical guardrails."
+  canonicalPath="/how-its-built/"
+>
+  <main id="main">
+    <!-- HERO -->
+    <section class="page-hero case-hero">
+      <div class="wrap">
+        <p class="mono-label">Case study · Agentic development with production habits</p>
+        <h1>How I built <em>this site.</em></h1>
+        <p class="page-lede">
+          A small, real build: a custom domain with live DNS and TLS, a GitHub OAuth 2.0 writing studio, a private server-rendered blog and a free-tier deployment workflow — designed, coded, tested and shipped with coding agents in the loop — and kept small enough to inspect end to end.
+        </p>
+        <div class="case-tags">
+          <span>Astro 6 SSR</span>
+          <span>Vercel Hobby</span>
+          <span>Vercel Blob (private)</span>
+          <span>GitHub OAuth 2.0</span>
+          <span>GoDaddy DNS</span>
+          <span>Security headers</span>
+        </div>
+        <div class="page-links">
+          <a class="btn btn-accent" href="/blog/">Read the blog <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="/admin/">See the OAuth-protected admin <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="https://github.com/souparno29/souparno-com" target="_blank" rel="noopener noreferrer">See the setup <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESIGN PRINCIPLE -->
+    <section class="section section-alt" id="edge">
+      <div class="wrap">
+        <div class="operator-panel reveal">
+          <p class="mono-label">Design principle</p>
+          <h2>Small system.<br><em>Real guardrails.</em></h2>
+          <p>
+            I have spent my career around delivery, release governance and DevOps, where reliability usually comes from the boundaries around a change rather than the size of the platform. This site is intentionally small — no database, no auth vendor, no client framework — which makes it a clear testbed for how I like to work with AI coding agents.
+          </p>
+          <p>
+            The agent did the heavy lifting: writing code, running builds and checks, deploying and inspecting the result. I set the scope, made the account, DNS, OAuth app and secrets decisions, and verified what actually went live. The rest of this page walks through the stack, the guardrails and the decisions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT IT SHOWS -->
+    <section class="section" id="demonstrates">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="mono-label">01 — What this site demonstrates</p>
+          <h2>Four disciplines,<br><em>one working build.</em></h2>
+          <p class="section-sub">Each part of the site is here because it does a job — and each is small enough to read and audit.</p>
+        </div>
+
+        <div class="case-grid">
+          <article class="case-card reveal">
+            <p class="mono-label">01 — Agentic development</p>
+            <h3>AI agents with real tools and practical guardrails.</h3>
+            <p>Coding agents worked inside the actual repository, CLI and cloud account — reading docs, editing Astro code, writing APIs, running local tests, deploying with <code>vercel --prod</code> and inspecting the live result. I treated it like onboarding a new engineer: real access, clear scope, written standards and evidence before sign-off.</p>
+          </article>
+
+          <article class="case-card reveal">
+            <p class="mono-label">02 — Domains &amp; DNS</p>
+            <h3>A careful website cutover that left email alone.</h3>
+            <p>GoDaddy stays authoritative for <code>souparno.com</code>. Only the website records changed — apex <code>A</code> records to Vercel anycast IPs and a project-specific <code>www</code> <code>CNAME</code>. iCloud Mail's <code>MX</code>, <code>SPF</code>, DKIM and domain-verification records were left untouched, and TLS was issued through Vercel after DNS verified.</p>
+          </article>
+
+          <article class="case-card reveal">
+            <p class="mono-label">03 — Authentication &amp; security</p>
+            <h3>GitHub OAuth 2.0, owned end to end.</h3>
+            <p>The writing studio is protected by the GitHub OAuth 2.0 authorization-code flow: one-time <code>state</code> validation, a single-account allowlist, and an HMAC-signed, <code>HttpOnly</code>/<code>SameSite=Lax</code>/<code>Secure</code> session cookie. Post mutations require a valid session and a same-origin check; drafts never leak into public pages, APIs or RSS. Strict CSP and security headers ship in <code>vercel.json</code>.</p>
+          </article>
+
+          <article class="case-card reveal">
+            <p class="mono-label">04 — Web application engineering</p>
+            <h3>Server-rendered content with a private backend.</h3>
+            <p>Astro 6 renders every public page on the server, with zero client UI framework. Blog posts and links live as one JSON document per slug in a <em>private</em> Vercel Blob store, read and written only by server-side code. Markdown is rendered at request time; validation, draft filtering, slug rules and link restrictions live in one library module.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="section section-alt" id="architecture">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="mono-label">02 — Architecture</p>
+          <h2>Boring primitives,<br><em>clear boundaries.</em></h2>
+          <p class="section-sub">Four layers, each doing one job — and nothing exposed to the browser that does not need to be. The whole system can be read in one sitting.</p>
+        </div>
+
+        <div class="arch-wrap reveal">
+          <ol class="arch-layers">
+            <li class="arch-layer">
+              <div class="arch-label">
+                <span class="mono-label">01</span>
+                <strong>Client</strong>
+              </div>
+              <div class="arch-body">
+                <h3>Browser</h3>
+                <p>Public pages are HTML rendered on the server; the only shipped JavaScript handles theme, mobile navigation, reveal animations, the contact form and the writing studio. No SPA hydration, no client data layer, no dependency graph to patch.</p>
+                <div class="chips chips-small"><span>Semantic HTML</span><span>Vanilla JS</span><span>Responsive CSS</span><span>Light / dark tokens</span></div>
+              </div>
+            </li>
+
+            <li class="arch-layer">
+              <div class="arch-label">
+                <span class="mono-label">02</span>
+                <strong>Domain &amp; edge</strong>
+              </div>
+              <div class="arch-body">
+                <h3>GoDaddy DNS → Vercel Edge</h3>
+                <p>Apex <code>A</code> records point at Vercel's anycast addresses and <code>www</code> uses a project-specific <code>CNAME</code>. GoDaddy remains the DNS host so iCloud Mail's <code>MX</code>, <code>SPF</code> and DKIM records stay in place. TLS certificates are issued and renewed by Vercel; canonical URLs keep the apex authoritative.</p>
+                <div class="chips chips-small"><span>GoDaddy DNS</span><span>Vercel anycast</span><span>Auto TLS</span><span>iCloud MX preserved</span></div>
+              </div>
+            </li>
+
+            <li class="arch-layer">
+              <div class="arch-label">
+                <span class="mono-label">03</span>
+                <strong>Application</strong>
+              </div>
+              <div class="arch-body">
+                <h3>Astro 6 SSR on Vercel Functions</h3>
+                <p>One codebase renders the home page, blog list and post pages, RSS feed and admin shell — and serves the JSON endpoints for auth, posts and contact. Shared layouts own metadata, canonical URLs and the theme bootstrap.</p>
+                <div class="chips chips-small"><span>Astro 6</span><span>Server endpoints</span><span>Markdown rendering</span><span>RSS</span></div>
+              </div>
+            </li>
+
+            <li class="arch-layer">
+              <div class="arch-label">
+                <span class="mono-label">04</span>
+                <strong>Data &amp; identity</strong>
+              </div>
+              <div class="arch-body">
+                <h3>Private Blob store + GitHub OAuth 2.0</h3>
+                <p>Each post is a JSON file at <code>posts/&lt;slug&gt;.json</code> in a private Vercel Blob store, reachable only through server-side credentials. The admin signs in with GitHub; the callback exchanges the code server-side, checks the allowlist and mints a signed session cookie. Only published posts are ever returned to public routes.</p>
+                <div class="chips chips-small"><span>Vercel Blob (private)</span><span>GitHub OAuth 2.0</span><span>Signed HttpOnly cookie</span><span>Same-origin mutations</span></div>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILD STEPS -->
+    <section class="section" id="build">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="mono-label">03 — The build, step by step</p>
+          <h2>From a one-page CV to a<br><em>small publishing platform.</em></h2>
+        </div>
+
+        <ol class="build-steps">
+          <li class="build-step reveal">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <h3>Start with the domain and the simplest thing that works</h3>
+              <p>The first version was a single static HTML page with plain CSS/JS and one serverless contact endpoint, deployed on Vercel's free Hobby plan. I pointed the existing domain at the project, kept GoDaddy's nameservers so email stayed up, verified DNS and issued TLS before adding features. No scope creep until the foundation was sound.</p>
+            </div>
+          </li>
+
+          <li class="build-step reveal">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <h3>Choose the lightest framework that fits the content</h3>
+              <p>I moved to Astro 6 with the Vercel adapter: server-rendered pages for SEO and freshness, API routes for the backend, and no React/Vue runtime to ship or maintain. Existing HTML became an Astro page inside a shared base layout; header and footer became components; the original CSS and vanilla JS stayed.</p>
+            </div>
+          </li>
+
+          <li class="build-step reveal">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <h3>Add private storage before adding an editor</h3>
+              <p>A private Vercel Blob store holds one JSON document per post. A single module owns slug creation, validation, tag normalisation, excerpt generation, draft filtering and CRUD. I exercised create → draft → publish → render → RSS → delete against the real store before touching the UI: prove the data path first, then let humans near it.</p>
+            </div>
+          </li>
+
+          <li class="build-step reveal">
+            <span class="step-num">04</span>
+            <div class="step-body">
+              <h3>Own the OAuth flow instead of outsourcing it</h3>
+              <p>Login, callback and logout are small, readable endpoints. <code>state</code> lives in a short-lived HttpOnly cookie and is checked on return; the access token is used only to read the GitHub profile and is never persisted. Sessions are HMAC-signed; <code>AUTH_SECRET</code> stays server-side. The allowlist checks the GitHub login before a session is issued.</p>
+            </div>
+          </li>
+
+          <li class="build-step reveal">
+            <span class="step-num">05</span>
+            <div class="step-body">
+              <h3>Build the writing studio in vanilla JS</h3>
+              <p>The admin is one server-rendered shell plus a small script: create and edit notes or link posts, tags and excerpts, save drafts, publish, view the public page, delete. Operations call the same validated JSON API; errors surface in-place; editing preserves created time while advancing updated time.</p>
+            </div>
+          </li>
+
+          <li class="build-step reveal">
+            <span class="step-num">06</span>
+            <div class="step-body">
+              <h3>Harden, document and verify in production</h3>
+              <p>Security headers and CSP landed in <code>vercel.json</code>; contact and auth endpoints got origin checks and validation. I verified 200/404/401/403/503 behaviour, draft privacy, the OAuth redirect and state cookie, production Blob reads, PDF redaction, DNS, certificate status and responsive layouts. Documentation in the repo describes the invariants and commands for the next session.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- GUARDRAILS -->
+    <section class="section section-alt" id="workflow">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="mono-label">04 — Designed with guardrails</p>
+          <h2>Agent speed,<br><em>operator's discipline.</em></h2>
+          <p class="section-sub">The useful pattern was not “ask for code”. It was giving the agent a real environment, explicit constraints and a way to prove the result — while keeping human decisions on the critical path. The scale here is small; the guardrails are deliberate.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <article class="workflow-card reveal">
+            <span class="pillar-num">01 — Identity guardrail</span>
+            <h3>Least privilege is a habit, not a feature</h3>
+            <p>A single allowlisted GitHub identity, HMAC-signed <code>HttpOnly</code> sessions, short-lived OAuth state, no persisted access tokens and no password store. Access control here starts with assuming nothing — even on a personal site.</p>
+          </article>
+
+          <article class="workflow-card reveal">
+            <span class="pillar-num">02 — Blast-radius guardrail</span>
+            <h3>Private by default, public only on purpose</h3>
+            <p>Drafts live in a private Blob store and are filtered at the server boundary before anything reaches a public page, API or RSS feed. “Probably hidden” is not a risk posture I would accept in production, and I did not want it here either.</p>
+          </article>
+
+          <article class="workflow-card reveal">
+            <span class="pillar-num">03 — Change guardrail</span>
+            <h3>Every mutation passes a gate</h3>
+            <p>Post writes require a valid session and a same-origin <code>Origin</code>; validation, slug rules and URL restrictions live server-side. A personal blog does not need a change board, but cheap server-side gates are easy to reason about and easy to keep.</p>
+          </article>
+
+          <article class="workflow-card reveal">
+            <span class="pillar-num">04 — Verification guardrail</span>
+            <h3>Evidence beats optimism</h3>
+            <p>I tested draft/publish/RSS, 401/403/404 paths, the OAuth redirect and state cookie, real Blob reads, DNS, TLS and responsive layouts before calling it done — and documented how to repeat those checks. “It should work” is not a status.</p>
+          </article>
+
+          <article class="workflow-card reveal">
+            <span class="pillar-num">05 — Context guardrail</span>
+            <h3>The runbook is part of the product</h3>
+            <p>The repository includes an <code>AGENTS.md</code> playbook with the stack, file map, commands, security invariants and test checklist, plus a README with architecture and deploy notes. Written standards make the work repeatable across sessions and agents.</p>
+          </article>
+
+          <article class="workflow-card reveal">
+            <span class="pillar-num">06 — Human-in-the-loop</span>
+            <h3>I stay on the sharp edges</h3>
+            <p>DNS edits, OAuth app registration, secrets and account scope stayed with me — the agent proposed, executed and verified; I stayed accountable. That division of labour is how I like to use AI: delegate execution, keep judgement and responsibility.</p>
+          </article>
+        </div>
+
+        <div class="agent-loop reveal">
+          <p class="mono-label">The loop</p>
+          <ol class="loop-steps">
+            <li><span>Brief</span> — goal, constraints, non-negotiables</li>
+            <li><span>Plan</span> — inspect the repo and docs, choose the smallest stack</li>
+            <li><span>Build</span> — edit code in place, keep boundaries clean</li>
+            <li><span>Verify</span> — build, run the real system, check edge cases</li>
+            <li><span>Ship</span> — commit, deploy, verify production and DNS</li>
+            <li><span>Document</span> — update README and AGENTS for the next run</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- DECISIONS -->
+    <section class="section" id="decisions">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="mono-label">05 — Stack decisions</p>
+          <h2>Why this,<br><em>not that.</em></h2>
+          <p class="section-sub">Every choice follows the same bias: minimise moving parts, make failure obvious, keep the exit door unlocked.</p>
+        </div>
+
+        <div class="decision-list reveal">
+          <div class="decision">
+            <h3>Astro 6 SSR</h3>
+            <p>Content-first pages need HTML and fast reads, while the admin needs server endpoints. Astro gives both with no client framework overhead — lighter than a full SPA or Next.js stack for this job, and easy for agents to reason about. For a content site with one admin, the extra machinery would not buy anything I needed.</p>
+          </div>
+          <div class="decision">
+            <h3>Vercel Hobby</h3>
+            <p>Free static/edge delivery, serverless functions, custom domains and automatic TLS with a CLI-first workflow. The public site and API fit comfortably in the free tier; the same commands are used locally, by agents and in production.</p>
+          </div>
+          <div class="decision">
+            <h3>Vercel Blob, private store</h3>
+            <p>A personal writing archive is low-volume; one JSON file per post needs no schema migrations or database operations. Private access keeps drafts server-only. The storage calls are isolated in one module, so swapping in a database later is a contained change — a clean boundary from the first commit.</p>
+          </div>
+          <div class="decision">
+            <h3>GitHub OAuth 2.0 + own session cookie</h3>
+            <p>No auth vendor, no user database, no password handling. GitHub already proves who I am; a short allowlist and an HMAC-signed cookie are enough for a single-owner studio. The flow is standard OAuth 2.0, long enough to be real and small enough to audit.</p>
+          </div>
+          <div class="decision">
+            <h3>Vanilla JS for the admin</h3>
+            <p>The studio is a form and a list. A framework would add a build/runtime layer without improving the experience. Plain fetch calls, careful DOM creation and inline status messages keep it fast and maintainable by a human or an agent. The best code is usually the code that is still obvious six months later.</p>
+          </div>
+          <div class="decision">
+            <h3>GoDaddy DNS kept authoritative</h3>
+            <p>Moving nameservers to Vercel would have meant migrating email records too. Changing only the website A/CNAME records kept iCloud Mail working unchanged and made the domain cutover reversible in minutes. The same discipline I would apply to a much larger migration, scaled to one domain.</p>
+          </div>
+          <div class="decision">
+            <h3>Private GitHub repo + AGENTS.md</h3>
+            <p>Version history, meaningful commits and documentation are part of the product. <code>AGENTS.md</code> turns architectural decisions and security invariants into reusable context, which helps make agentic development repeatable rather than ad hoc. It is the same reason I like written standards on human teams.</p>
+          </div>
+          <div class="decision">
+            <h3>Security as defaults</h3>
+            <p>HttpOnly / Secure / SameSite cookies, OAuth state checks, allowlists, same-origin mutation checks, draft filtering, CSP and rate limiting are in the code from the start. Retrofitting them after a public launch is how small projects get burned. It is cheaper to build them in.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAKEAWAYS + CTA -->
+    <section class="section section-alt" id="takeaways">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="mono-label">06 — What I took from it</p>
+          <h2>Ship the smallest system<br><em>that is genuinely real.</em></h2>
+        </div>
+
+        <div class="takeaway-grid">
+          <article class="takeaway-card reveal">
+            <h3>Small surface area, real boundaries</h3>
+            <p>One library owns auth, one owns posts, one owns Markdown. Each is small enough to read in a single sitting and replace without touching page markup. Most reliability comes from clear boundaries, not from adding layers.</p>
+          </article>
+          <article class="takeaway-card reveal">
+            <h3>Verification is the real deliverable</h3>
+            <p>A feature is not done when the code compiles; it is done when the deployed route behaves correctly, the wrong role is rejected and the edge cases are visible in the response. That is the standard I try to hold every build to — including my own side project.</p>
+          </article>
+          <article class="takeaway-card reveal">
+            <h3>Agents amplify judgement, not replace it</h3>
+            <p>They are excellent at breadth, repetition, translation and verification. The human contribution is choosing what matters, where the security lines are and what should remain simple. My job is to set the direction and verify the result — the agent handles a lot of the in-between.</p>
+          </article>
+        </div>
+
+        <div class="case-cta reveal">
+          <div>
+            <p class="mono-label">See it in action</p>
+            <h2>I built it, I run it, and I can<br><em>walk you through it.</em></h2>
+          </div>
+          <div class="case-cta-actions">
+            <a class="btn btn-accent" href="/blog/">Read the blog <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="/admin/">Admin sign-in <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="/#contact">Get in touch</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

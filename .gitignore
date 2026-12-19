@@ -1,0 +1,19 @@
+.vercel
+node_modules
+.astro
+dist
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Private personal data — never commit
+private/
+local-private/
+screenshots/
+*.doc
+*.docx
+*.pages
+*.key
+*.pem
+*.pdf

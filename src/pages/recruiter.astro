@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { GREETING } from '../lib/recruiter-chat';
+---
+
+<Base
+  title="Recruiter fit check — Souparno Bandyopadhyay"
+  description="Recruiter fit check: upload or paste a job description, check role type, arrangement, pay and mandatory experience, and get a matched résumé if it fits."
+  canonicalPath="/recruiter/"
+  recruiterPage={true}
+>
+  <main id="main">
+    <section class="page-hero recruiter-hero">
+      <div class="wrap">
+        <p class="mono-label">For recruiters · AI fit check</p>
+        <h1>Are you a <em>recruiter?</em></h1>
+        <p class="page-lede">
+          Upload or paste a job description — or just tell me about the role. I’ll collect the essentials, tell you whether it’s a fit, and match the closest résumé.
+        </p>
+      </div>
+    </section>
+
+    <section class="section recruiter-section">
+      <div class="wrap recruiter-layout">
+        <div class="chat-card reveal" id="recruiter-chat">
+          <div class="chat-head">
+            <div class="chat-head-id">
+              <span class="chat-avatar" aria-hidden="true">SB</span>
+              <div>
+                <p class="chat-title">Recruiter fit check</p>
+                <p class="chat-sub">Job descriptions, role requirements &amp; intro calls only</p>
+              </div>
+            </div>
+            <button class="chat-reset" id="chat-reset" type="button">Start over</button>
+          </div>
+
+          <div class="chat-messages" id="chat-messages" aria-live="polite">
+            <div class="chat-bubble assistant">{GREETING}</div>
+          </div>
+
+          <form class="chat-composer" id="chat-form" novalidate>
+            <div class="chat-file-chip" id="chat-file-chip" hidden>
+              <span id="chat-file-name"></span>
+              <button type="button" id="chat-file-remove" aria-label="Remove attached file">×</button>
+            </div>
+            <div class="chat-input-row">
+              <label class="chat-attach" for="chat-file" title="Attach a JD (PDF or DOCX)">
+                <span class="sr-only">Attach job description</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8.3-8.3a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg>
+                <input type="file" id="chat-file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+              </label>
+              <textarea id="chat-input" rows="1" maxlength="12000" placeholder="Paste a JD, upload a PDF/DOCX, or describe the role…" aria-label="Chat message"></textarea>
+              <button class="btn btn-accent chat-send" id="chat-send" type="submit">Send</button>
+            </div>
+            <p class="chat-note">AI is used only to extract job-description details; uploads are processed in memory and not stored. Unrelated messages are filtered before any AI call. The fit decision itself is deterministic.</p>
+          </form>
+        </div>
+
+        <aside class="recruiter-aside reveal">
+          <p class="mono-label">How it works</p>
+          <h2>Fit first.<br><em>Résumé next.</em></h2>
+          <ol class="recruiter-steps">
+            <li><strong>Share the role</strong> — I’ll ask your name and firm first, then upload a PDF or DOCX JD, paste the text, or type the details.</li>
+            <li><strong>Review with me</strong> — I’ll confirm what I extracted and ask only for what’s missing.</li>
+            <li><strong>Get the answer</strong> — role type, arrangement and pay are checked against clear thresholds. If it fits, download the best-matching résumé and book a 30-minute intro call right in the chat.</li>
+          </ol>
+          <div class="recruiter-aside-note">
+            <p class="mono-label">Guardrails</p>
+            <p>Unrelated messages never reach the model, AI extraction is rate-limited and budget-capped, and the pay/threshold decision is deterministic.</p>
+          </div>
+          <p class="recruiter-setup"><a class="text-link" href="https://github.com/souparno29/souparno-com" target="_blank" rel="noopener noreferrer">See the setup <span aria-hidden="true">↗</span></a></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+</Base>

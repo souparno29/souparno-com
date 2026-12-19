@@ -1,0 +1,13 @@
+---
+const pathname = Astro.url.pathname;
+const isSettings = pathname.startsWith('/admin/settings');
+---
+
+<nav class="admin-tabs" aria-label="Admin sections">
+  <a href="/admin/" class:list={[{ active: !isSettings }]} aria-current={!isSettings ? 'page' : undefined}>
+    <span class="admin-tab-num">01</span> Blog
+  </a>
+  <a href="/admin/settings/" class:list={[{ active: isSettings }]} aria-current={isSettings ? 'page' : undefined}>
+    <span class="admin-tab-num">02</span> Chatbot settings
+  </a>
+</nav>

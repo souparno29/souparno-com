@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import { listPosts } from '../../lib/posts';
+import { formatDate } from '../../lib/markdown';
+
+let posts: Awaited<ReturnType<typeof listPosts>> = [];
+let loadError = false;
+try {
+  posts = await listPosts(false);
+} catch (error) {
+  loadError = true;
+  console.error('[blog] failed to load posts:', error instanceof Error ? error.message : 'unknown');
+}
+---
+
+<Base
+  title="Writing & Notes — Souparno Bandyopadhyay"
+  description="Notes on delivery engineering, release/platform engineering, quality engineering and technical programme delivery — by Souparno Bandyopadhyay."
+  canonicalPath="/blog/"
+>
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="mono-label">Writing</p>
+        <h1>Notes, links &amp;<br><em>things worth keeping.</em></h1>
+        <p class="page-lede">
+          Short notes and longer write-ups on delivery engineering, release and platform engineering, quality, and technical programme delivery — plus links worth keeping.
+        </p>
+        <div class="page-links">
+          <a class="text-link" href="/rss.xml">RSS feed <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="/">Back to home <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section blog-section">
+      <div class="wrap">
+        {loadError ? (
+          <div class="empty-state">
+            <p class="mono-label">Temporarily unavailable</p>
+            <h2>The writing is taking a short break.</h2>
+            <p>Please check back in a few minutes.</p>
+          </div>
+        ) : posts.length > 0 ? (
+          <div class="posts-grid">
+            {posts.map((post) => (
+              <article class="post-card reveal">
+                <div class="post-top">
+                  <time datetime={post.createdAt}>{formatDate(post.createdAt)}</time>
+                  <span class="post-badge">{post.type === 'link' ? 'Link' : 'Note'}</span>
+                </div>
+                <h2 class="post-card-title">
+                  <a href={`/blog/${post.slug}/`}>{post.title}</a>
+                </h2>
+                <p class="post-excerpt">{post.excerpt}</p>
+                {post.tags.length > 0 && (
+                  <div class="post-tags">
+                    {post.tags.map((tag) => <span>#{tag}</span>)}
+                  </div>
+                )}
+                <div class="post-card-foot">
+                  <a class="text-link" href={`/blog/${post.slug}/`}>
+                    {post.type === 'link' ? 'Open note' : 'Read'} <span aria-hidden="true">→</span>
+                  </a>
+                  {post.type === 'link' && post.url && (
+                    <a class="text-link text-link-muted" href={post.url} target="_blank" rel="noopener noreferrer">
+                      Visit link <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state reveal">
+            <p class="mono-label">Nothing published yet</p>
+            <h2>The first note is on its way.</h2>
+            <p>Ideas, links and longer write-ups will show up here as they are published.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  </main>
+</Base>

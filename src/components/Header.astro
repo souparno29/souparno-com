@@ -1,0 +1,65 @@
+---
+import { listPosts } from '../lib/posts';
+
+const pathname = Astro.url.pathname;
+const isHome = pathname === '/' || pathname === '';
+const base = isHome ? '' : '/';
+const isBlog = pathname.startsWith('/blog');
+const isBuilt = pathname.startsWith('/how-its-built');
+
+let publishedCount = 0;
+try {
+  publishedCount = (await listPosts(false)).length;
+} catch (error) {
+  console.error('[nav] failed to count posts:', error instanceof Error ? error.message : 'unknown');
+}
+const showWriting = publishedCount >= 2;
+
+const links = [
+  { label: 'About', href: `${base}#about`, key: 'about' },
+  { label: 'Experience', href: `${base}#experience`, key: 'experience' },
+  { label: 'Skills', href: `${base}#skills`, key: 'skills' },
+  { label: 'Projects', href: `${base}#projects`, key: 'projects' },
+  ...(showWriting ? [{ label: 'Blog', href: '/blog/', key: 'blog' }] : []),
+  { label: 'This site', href: '/how-its-built/', key: 'built' },
+  { label: 'Contact', href: `${base}#contact`, key: 'contact' },
+];
+---
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href={isHome ? '#top' : '/'} aria-label="Souparno Bandyopadhyay — home">
+      <span class="brand-mark" aria-hidden="true">SB</span>
+      <span class="brand-name">Souparno Bandyopadhyay</span>
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class:list={[{
+            active:
+              (link.key === 'blog' && isBlog) ||
+              (link.key === 'built' && isBuilt),
+          }]}
+          aria-current={
+            (link.key === 'blog' && isBlog) ||
+            (link.key === 'built' && isBuilt)
+              ? 'page'
+              : undefined
+          }
+        >{link.label}</a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle colour theme" title="Toggle colour theme">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.2A8.4 8.4 0 1 1 9.8 3.6a6.8 6.8 0 0 0 10.6 10.6Z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>

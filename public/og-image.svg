@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1512"/>
+      <stop offset="1" stop-color="#123a31"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="72" y="72" width="10" height="486" rx="5" fill="#3dd6b5"/>
+  <text x="130" y="210" font-family="Georgia, 'Times New Roman', serif" font-size="82" fill="#f4f1ea">Souparno Bandyopadhyay</text>
+  <text x="132" y="292" font-family="Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="600" fill="#3dd6b5">Delivery, Platform &amp; Quality Engineering</text>
+  <text x="132" y="356" font-family="Inter, Helvetica, Arial, sans-serif" font-size="26" fill="#b8c7c1">13+ years across programme delivery, release/platform engineering and quality</text>
+  <text x="132" y="414" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#b8c7c1">Open to Technical Program Manager, QA Architect, DevOps Manager &amp; senior/staff roles</text>
+  <text x="132" y="500" font-family="'Courier New', monospace" font-size="24" fill="#7fa89c">souparno.com</text>
+</svg>
