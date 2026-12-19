@@ -348,6 +348,10 @@ export function nextQuestion(missing: Array<keyof Slots | 'typeMode' | 'pay' | '
 
 const FAQS: Array<{ test: RegExp; answer: string }> = [
   {
+    test: /\b(adjacent|transferable|equivalent|similar)\b.*\?|\b(does|would|will|is|can)\b.{0,50}\b(aws|gcp|azure|different (?:tech|stack|cloud)|similar (?:tech|stack|role|title)|adjacent)\b.{0,60}\?|\bopen to (?:learning|other|similar|adjacent|transferable)|\bswitch(?:ing)? (?:from|between) (?:gcp|aws|cloud|tech)/i,
+    answer: 'Yes — I evaluate adjacent stacks and titles, not exact keyword matches. Hands-on evidence spans AWS and GCP/GKE, Kubernetes/OpenShift/Docker/Helm, Terraform/AWS CDK, Jenkins/GitHub Actions/JFrog, observability, testing/performance, data and AI tooling, and I treat titles like TPM/Delivery Lead/Engineering Operations Manager, DevOps/Release/Platform Manager, and QA Architect/Quality Lead/Test Lead/Senior–Staff SDET as adjacent. The fit check does not reject a role for naming an adjacent cloud (for example AWS instead of GCP); it matches the closest résumé.',
+  },
+  {
     test: /\b(what|which)\s+roles?\b|\broles?\s+(are you|is he|open)\b|\bopen\s+to\s+(roles?|what)\b|\blanes?\b/i,
     answer:
       'Souparno is open to leadership and senior/staff IC roles across three lanes: Programme & Delivery (Technical Program Manager, Delivery Lead, Engineering Operations Manager) · Quality Engineering (QA Architect, Quality Engineering Lead, Senior/Staff SDET) · Platform & DevOps (DevOps Manager, Release Engineering Manager, Platform/Release Engineer, Senior/Staff DevOps Engineer).',
@@ -387,10 +391,6 @@ const FAQS: Array<{ test: RegExp; answer: string }> = [
   {
     test: /\b(job description|jd|upload|paste|pdf|docx|word)\b/i,
     answer: 'Upload a PDF or DOCX job description with the paperclip, paste the JD into the chat, or tell me the role title, type, arrangement, pay and mandatory experience directly.',
-  },
-  {
-    test: /\b(adjacent|transferable|equivalent|similar)\b.*\?|\b(does|would|will|is|can)\b.{0,50}\b(aws|gcp|azure|different (?:tech|stack|cloud)|similar (?:tech|stack|role|title)|adjacent)\b.{0,60}\?|\bopen to (?:learning|other|similar|adjacent|transferable)|\bswitch(?:ing)? (?:from|between) (?:gcp|aws|cloud|tech)/i,
-    answer: 'Yes — I evaluate adjacent stacks and titles, not exact keyword matches. Hands-on evidence spans AWS and GCP/GKE, Kubernetes/OpenShift/Docker/Helm, Terraform/AWS CDK, Jenkins/GitHub Actions/JFrog, observability, testing/performance, data and AI tooling, and I treat titles like TPM/Delivery Lead/Engineering Operations Manager, DevOps/Release/Platform Manager, and QA Architect/Quality Lead/Test Lead/Senior–Staff SDET as adjacent. The fit check does not reject a role for naming an adjacent cloud (for example AWS instead of GCP); it matches the closest résumé.',
   },
   {
     test: /\b(who are you|what is this|how does this work|how do you work|what can you do|are you (a )?bot|are you (an? )?(ai|assistant))\b/i,
