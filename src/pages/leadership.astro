@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Leadership &amp; Approach — Souparno Bandyopadhyay"
+  description="Delivery engineering across programme and delivery leadership, release/platform/DevOps engineering, and quality/test architecture — plus AI-enabled engineering as a cross-cutting edge."
+  canonicalPath="/leadership/"
+>
+  <main id="main" class="leadership-page">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="mono-label">Leadership · Delivery engineering</p>
+        <h1>Three lenses.<br><em>Making complex delivery predictable.</em></h1>
+        <p class="page-lede">How I work across programme leadership, release/platform engineering and quality — and where AI-enabled engineering fits as a cross-cutting edge.</p>
+      </div>
+    </section>
+    <section class="section leadership-section">
+      <div class="wrap">
+        <p class="lens-throughline reveal">I fix the friction no team owns — find the seam between programme, platform and quality, design the fix and the process around it, then measure whether it stayed.</p>
+
+        <div class="pillars">
+          <details class="pillar-details reveal">
+            <summary class="pillar-summary">
+              <div class="pillar-summary-main">
+                <span class="pillar-num">01</span>
+                <h3>Programme &amp; Delivery Leadership</h3>
+                <p class="pillar-lede">From ambiguous request to sequenced, shippable plan.</p>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="pillar-body">
+              <ul>
+              <li>Introduced release gates, formal dependency and risk analysis, readiness reviews and director sign-off where there was none across a 105-person programme.</li>
+              <li>Two-week sprints, releases every two sprints and monthly production deployments, with delivery dashboards and KPIs on a fixed cadence.</li>
+              <li>Director-level reporting, escalations, presales and intake, capacity planning against engagement cost and vendor/SLA accountability.</li>
+            </ul>
+            </div>
+          </details>
+
+          <details class="pillar-details reveal">
+            <summary class="pillar-summary">
+              <div class="pillar-summary-main">
+                <span class="pillar-num">02</span>
+                <h3>Release, Platform &amp; DevOps Engineering</h3>
+                <p class="pillar-lede">Hands-on, still close to the code and the pipeline.</p>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="pillar-body">
+              <ul>
+              <li>Own the release train for vehicle-chipset firmware — embedded Linux from bootloader and CAN bus configuration through the Linux kernel to the AOSP-based in-vehicle infotainment (IVI) — per vehicle variant across launch, quarterly milestone, hotfix, stabilisation and CVE-respin branches.</li>
+              <li>Led the zero-downtime modernisation of a 2,000+ workflow Jenkins platform serving ~350 engineers — 99.9% cutover success, one minor post-migration defect.</li>
+              <li>Led delivery of the AWS/OpenShift → GCP/GKE migration of CRM and billing platforms at 99.99% availability for 30,000 agents and 2M+ customers.</li>
+              <li>Reusable GitHub Actions templates across 200+ repositories, Terraform, Kubernetes/GKE, Helm, JFrog, and a release-management application in React, Node.js and PostgreSQL.</li>
+            </ul>
+            </div>
+          </details>
+
+          <details class="pillar-details reveal">
+            <summary class="pillar-summary">
+              <div class="pillar-summary-main">
+                <span class="pillar-num">03</span>
+                <h3>Quality Engineering &amp; Test Architecture</h3>
+                <p class="pillar-lede">Frameworks, test data and quality signals teams actually use.</p>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="pillar-body">
+              <ul>
+              <li>Built test automation frameworks from scratch twice; set QA strategy, KPIs, environments and test-data practice across three application portfolios.</li>
+              <li>Wrote test plans, test cases and scenarios and built a Dockerised PostgreSQL test-data harness seeded from a pg_dump so every suite started from the same state.</li>
+              <li>Performance and load testing with K6, JMeter and LoadRunner; API, contract and integration testing across REST, SOAP, GraphQL and event-driven systems with Postman, Cypress, Playwright, Pytest, Robot Framework and Selenium.</li>
+              <li>Wired tests into CI on every pull request across 200+ repositories, collected coverage into PostgreSQL and Looker Studio dashboards, negotiated Interface Agreements and performance SLAs with upstream API teams, and trained teams in Canada, India and the Philippines.</li>
+            </ul>
+            </div>
+          </details>
+        </div>
+
+        <aside class="ai-band reveal" aria-label="AI-enabled engineering">
+          <div class="ai-band-head">
+            <p class="mono-label">Cross-cutting edge</p>
+            <h3>AI-enabled engineering</h3>
+          </div>
+          <p>
+            AI as engineering, not theatre: an LLM/RAG assistant over Jenkins build logs adopted as daily tooling across the ~350-engineer platform community (root-cause analysis, auto-retrigger of transient failures, weekly trend reports — with human approval); custom MCP servers in Python and JavaScript for governed agent access to Jira, Slack, Jenkins and gcloud; AI-assisted development since 2022, daily default at Ford.
+          </p>
+        </aside>
+        <div class="section-foot">
+          <a class="text-link" href="/projects/">Selected work <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/#experience">Experience <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/recruiter/">Recruiter fit check <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

@@ -3107,3 +3107,171 @@ h2 em {
   .contact-panel { padding: 28px 22px; }
   .hero-summary { line-height: 1.68; }
 }
+
+/* ==========================================================================
+   Collapsible cards across pages + leadership & projects pages
+   ========================================================================== */
+.hero-explore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 18px 0 0;
+}
+
+.leadership-section,
+.projects-section { padding-top: 54px; }
+.leadership-section .lens-throughline { margin-top: 0; margin-bottom: 36px; }
+.projects-page .roles-hint { margin-top: 0; }
+
+/* Generic open-state toggle for all collapsible cards */
+.pillar-details[open] .role-toggle,
+.project-details[open] .role-toggle,
+.skill-details[open] .role-toggle {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.pillar-details[open] .role-toggle::after,
+.project-details[open] .role-toggle::after,
+.skill-details[open] .role-toggle::after {
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+}
+
+/* Leadership pillar cards */
+.pillar-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.pillar-details:hover { border-color: var(--line-strong); }
+.pillar-details[open] { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.pillar-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 26px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+.pillar-summary::-webkit-details-marker { display: none; }
+.pillar-summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -3px; border-radius: var(--radius); }
+.pillar-summary-main { min-width: 0; }
+.pillar-details .pillar-num { display: block; margin-bottom: 20px; }
+.pillar-details h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.28;
+}
+.pillar-details .pillar-lede { margin: 0; }
+.pillar-body {
+  padding: 20px 26px 26px;
+  border-top: 1px solid var(--line);
+}
+.pillar-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 13px;
+}
+.pillar-body li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13.8px;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+.pillar-body li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.75;
+}
+
+/* Skill cards as collapsible cards */
+.skill-details { padding: 0; display: block; }
+.skill-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  cursor: pointer;
+  list-style: none;
+}
+.skill-summary::-webkit-details-marker { display: none; }
+.skill-summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -3px; border-radius: var(--radius); }
+.skill-summary h3 { margin: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.35; }
+.skill-summary .role-toggle { margin-top: 0; width: 26px; height: 26px; }
+.skill-details[open] { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.skill-body {
+  padding: 18px 28px 28px;
+  border-top: 1px solid var(--line);
+}
+
+/* Project cards as collapsible cards */
+.project-details { display: block; padding: 0; }
+.project-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 30px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+.project-summary::-webkit-details-marker { display: none; }
+.project-summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -3px; border-radius: var(--radius); }
+.project-summary-main { min-width: 0; }
+.project-summary .project-top { margin-bottom: 16px; }
+.project-summary h3 { margin: 0; }
+.project-details[open] { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.project-body {
+  padding: 20px 30px 28px;
+  border-top: 1px solid var(--line);
+}
+.project-body p { margin: 0 0 18px; font-size: 14px; line-height: 1.72; color: var(--ink-soft); }
+.project-body .chips { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .pillar-summary { padding: 24px 22px 22px; }
+  .pillar-body { padding: 18px 22px 24px; }
+  .project-summary { padding: 24px; }
+  .project-body { padding: 18px 24px 24px; }
+  .skill-summary { padding: 20px 22px; }
+  .skill-body { padding: 16px 22px 24px; }
+}
+
+/* Education cards as collapsible cards */
+.edu-details { padding: 0; }
+.edu-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+.edu-summary::-webkit-details-marker { display: none; }
+.edu-summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: -3px; border-radius: 14px; }
+.edu-summary .edu-degree { margin-bottom: 4px; }
+.edu-summary .edu-school { margin: 0; }
+.edu-summary .role-toggle { width: 26px; height: 26px; margin-top: 0; }
+.edu-details[open] .role-toggle { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.edu-details[open] .role-toggle::after { transform: translate(-50%, -50%) scaleY(0); opacity: 0; }
+.edu-body {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--line);
+}
+.edu-body .edu-detail { margin: 0; }

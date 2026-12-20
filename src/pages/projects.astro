@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Selected Work — Souparno Bandyopadhyay"
+  description="Selected delivery, platform and quality engineering work — firmware release trains, release governance, CI/CD modernization, AI build analysis and internal tooling."
+  canonicalPath="/projects/"
+>
+  <main id="main" class="projects-page">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="mono-label">Selected work</p>
+        <h1>Things built<br><em>and adopted.</em></h1>
+        <p class="page-lede">A few programmes and tools that shipped, changed how teams worked and stayed in use.</p>
+      </div>
+    </section>
+    <section class="section projects-section">
+      <div class="wrap">
+        <p class="roles-hint reveal">Select a project to see what it was and the tools used.</p>
+        <div class="projects-grid">
+          <details class="project-card project-details reveal">
+            <summary class="project-summary">
+              <div class="project-summary-main">
+                <div class="project-top">
+                <span class="mono-label">Ford Motors · 2025–present</span>
+                <span class="project-badge">Release Engineering</span>
+                </div>
+                <h3>Vehicle-Chipset Firmware Release Train</h3>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="project-body">
+              <p>Own the release train for vehicle-chipset firmware across embedded Linux — bootloader and CAN bus configuration through the Linux kernel to the AOSP-based in-vehicle infotainment (IVI) — per vehicle variant across launch, quarterly milestone, hotfix, stabilisation and CVE-respin branches. Support test and hardware teams with ECU flashing failures, log dumps and pipeline-test debugging.</p>
+              <div class="chips chips-small"><span>Release train</span><span>Embedded Linux</span><span>CAN bus</span><span>AOSP IVI</span><span>Jenkins</span></div>
+            </div>
+          </details>
+
+          <details class="project-card project-details reveal">
+            <summary class="project-summary">
+              <div class="project-summary-main">
+                <div class="project-top">
+                <span class="mono-label">Telus International · 2021–25</span>
+                <span class="project-badge">Programme Delivery</span>
+                </div>
+                <h3>105-Person Delivery &amp; Release Governance</h3>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="project-body">
+              <p>Ran delivery and operations for a 105-person custom application programme as the vendor-side primary client contact, with 17 direct reports across DevOps, database and test automation. Introduced release gates, risk and dependency analysis, readiness reviews and director sign-off; sustained 99.99% availability for CRM and billing platforms serving 30,000 agents across 5 countries and 2M+ customers through an AWS/OpenShift → GCP/GKE migration.</p>
+              <div class="chips chips-small"><span>Programme delivery</span><span>Release gates</span><span>SOX</span><span>GCP/GKE</span><span>Remedy ITSM</span></div>
+            </div>
+          </details>
+
+          <details class="project-card project-details reveal">
+            <summary class="project-summary">
+              <div class="project-summary-main">
+                <div class="project-top">
+                <span class="mono-label">Ford Motors · 2025–26</span>
+                <span class="project-badge">Platform / DevOps</span>
+                </div>
+                <h3>Zero-Downtime Jenkins Platform Modernisation</h3>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="project-body">
+              <p>Led end-to-end delivery of a 2,000+ workflow Jenkins platform modernisation serving ~350 engineers — infrastructure-as-code, hundreds of gigabytes of build history migrated, weekend cutover at 99.9% success with one minor post-migration defect.</p>
+              <div class="chips chips-small"><span>Jenkins</span><span>Zero-downtime</span><span>CI/CD</span><span>GKE</span><span>IaC</span></div>
+            </div>
+          </details>
+
+          <details class="project-card project-details reveal">
+            <summary class="project-summary">
+              <div class="project-summary-main">
+                <div class="project-top">
+                <span class="mono-label">Ford Motors · 2025–26</span>
+                <span class="project-badge">AI / LLM</span>
+                </div>
+                <h3>AI Build-Failure Analysis</h3>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="project-body">
+              <p>LLM/RAG agent pipeline that ingests Jenkins logs, performs root-cause analysis, auto-retriggers transient failures and publishes weekly trend reports. Adopted as daily tooling across the ~350-engineer platform community, with human-in-the-loop approval.</p>
+              <div class="chips chips-small"><span>LangChain</span><span>LCEL</span><span>RAG</span><span>Python</span><span>Jenkins</span></div>
+            </div>
+          </details>
+
+          <details class="project-card project-details reveal">
+            <summary class="project-summary">
+              <div class="project-summary-main">
+                <div class="project-top">
+                <span class="mono-label">Telus International · 2023</span>
+                <span class="project-badge">Internal Product</span>
+                </div>
+                <h3>Release Management Application</h3>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="project-body">
+              <p>React + Material UI + Node.js + PostgreSQL application that replaced manual approval emails with auditable request-and-approve workflows and compliance reporting — time-to-market down 50%.</p>
+              <div class="chips chips-small"><span>React</span><span>Material UI</span><span>Node.js</span><span>PostgreSQL</span></div>
+            </div>
+          </details>
+
+          <details class="project-card project-details reveal">
+            <summary class="project-summary">
+              <div class="project-summary-main">
+                <div class="project-top">
+                <span class="mono-label">Telus International · 2022–23</span>
+                <span class="project-badge">Developer Tooling</span>
+                </div>
+                <h3>Unit Test Coverage Reporter</h3>
+              </div>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="project-body">
+              <p>Shared GitHub Actions workflow collecting coverage from 200+ repositories into PostgreSQL, with Looker Studio dashboards that gave delivery leads one view of quality and readiness.</p>
+              <div class="chips chips-small"><span>GitHub Actions</span><span>PostgreSQL</span><span>Looker Studio</span></div>
+            </div>
+          </details>
+        </div>
+        <div class="section-foot">
+          <a class="text-link" href="/#experience">Experience <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/leadership/">Leadership &amp; approach <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/recruiter/">Recruiter fit check <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

@@ -32,6 +32,7 @@ try {
             <a class="btn btn-ghost" href="#contact">Get in touch</a>
           </div>
           <p class="open-to"><span class="pulse" aria-hidden="true"></span><span>Open to leadership and senior/staff IC roles across three lanes: <strong>Programme &amp; Delivery</strong> (Technical Program Manager, Delivery Lead, Engineering Operations Manager) · <strong>Quality Engineering</strong> (QA Architect, Quality Engineering Lead, Senior/Staff SDET) · <strong>Platform &amp; DevOps</strong> (DevOps Manager, Release Engineering Manager, Platform/Release Engineer, Senior/Staff DevOps Engineer).</span></p>
+          <p class="hero-explore"><a class="text-link" href="/leadership/">Leadership &amp; approach <span aria-hidden="true">→</span></a><a class="text-link" href="/projects/">Selected work <span aria-hidden="true">→</span></a></p>
         </div>
 
         <aside class="impact-card reveal" aria-label="Career highlights">
@@ -65,70 +66,11 @@ try {
       </div>
     </section>
 
-    <!-- ABOUT / LANES -->
-    <section class="section" id="about">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="mono-label">01 — What I do</p>
-          <h2>Three lenses on the same job:<br><em>making complex delivery predictable.</em></h2>
-        </div>
-
-        <p class="lens-throughline reveal">I fix the friction no team owns — find the seam between programme, platform and quality, design the fix and the process around it, then measure whether it stayed.</p>
-
-        <div class="pillars">
-          <article class="pillar reveal">
-            <span class="pillar-num">01</span>
-            <h3>Programme &amp; Delivery Leadership</h3>
-            <p class="pillar-lede">From ambiguous request to sequenced, shippable plan.</p>
-            <ul>
-              <li>Introduced release gates, formal dependency and risk analysis, readiness reviews and director sign-off where there was none across a 105-person programme.</li>
-              <li>Two-week sprints, releases every two sprints and monthly production deployments, with delivery dashboards and KPIs on a fixed cadence.</li>
-              <li>Director-level reporting, escalations, presales and intake, capacity planning against engagement cost and vendor/SLA accountability.</li>
-            </ul>
-          </article>
-
-          <article class="pillar reveal">
-            <span class="pillar-num">02</span>
-            <h3>Release, Platform &amp; DevOps Engineering</h3>
-            <p class="pillar-lede">Hands-on, still close to the code and the pipeline.</p>
-            <ul>
-              <li>Own the release train for vehicle-chipset firmware — embedded Linux from bootloader and CAN bus configuration through the Linux kernel to the AOSP-based in-vehicle infotainment (IVI) — per vehicle variant across launch, quarterly milestone, hotfix, stabilisation and CVE-respin branches.</li>
-              <li>Led the zero-downtime modernisation of a 2,000+ workflow Jenkins platform serving ~350 engineers — 99.9% cutover success, one minor post-migration defect.</li>
-              <li>Led delivery of the AWS/OpenShift → GCP/GKE migration of CRM and billing platforms at 99.99% availability for 30,000 agents and 2M+ customers.</li>
-              <li>Reusable GitHub Actions templates across 200+ repositories, Terraform, Kubernetes/GKE, Helm, JFrog, and a release-management application in React, Node.js and PostgreSQL.</li>
-            </ul>
-          </article>
-
-          <article class="pillar reveal">
-            <span class="pillar-num">03</span>
-            <h3>Quality Engineering &amp; Test Architecture</h3>
-            <p class="pillar-lede">Frameworks, test data and quality signals teams actually use.</p>
-            <ul>
-              <li>Built test automation frameworks from scratch twice; set QA strategy, KPIs, environments and test-data practice across three application portfolios.</li>
-              <li>Wrote test plans, test cases and scenarios and built a Dockerised PostgreSQL test-data harness seeded from a pg_dump so every suite started from the same state.</li>
-              <li>Performance and load testing with K6, JMeter and LoadRunner; API, contract and integration testing across REST, SOAP, GraphQL and event-driven systems with Postman, Cypress, Playwright, Pytest, Robot Framework and Selenium.</li>
-              <li>Wired tests into CI on every pull request across 200+ repositories, collected coverage into PostgreSQL and Looker Studio dashboards, negotiated Interface Agreements and performance SLAs with upstream API teams, and trained teams in Canada, India and the Philippines.</li>
-            </ul>
-          </article>
-        </div>
-
-        <aside class="ai-band reveal" aria-label="AI-enabled engineering">
-          <div class="ai-band-head">
-            <p class="mono-label">Cross-cutting edge</p>
-            <h3>AI-enabled engineering</h3>
-          </div>
-          <p>
-            AI as engineering, not theatre: an LLM/RAG assistant over Jenkins build logs adopted as daily tooling across the ~350-engineer platform community (root-cause analysis, auto-retrigger of transient failures, weekly trend reports — with human approval); custom MCP servers in Python and JavaScript for governed agent access to Jira, Slack, Jenkins and gcloud; AI-assisted development since 2022, daily default at Ford.
-          </p>
-        </aside>
-      </div>
-    </section>
-
     <!-- EXPERIENCE -->
     <section class="section section-alt" id="experience">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="mono-label">02 — Experience</p>
+          <p class="mono-label">01 — Experience</p>
           <h2>Hands-on across delivery,<br><em>operations and engineering.</em></h2>
           <p class="section-sub">13+ years across programme delivery, release/platform engineering and quality — vendor-side delivery leadership and hands-on work in embedded firmware release, CI/CD, cloud migration and test architecture.</p>
         </div>
@@ -254,111 +196,59 @@ try {
     <section class="section" id="skills">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="mono-label">03 — Capabilities</p>
+          <p class="mono-label">02 — Capabilities</p>
           <h2>Leadership range,<br><em>technical depth.</em></h2>
           <p class="section-sub">Equally comfortable in a director's steering meeting, a risk review, a release go/no-go and the pipeline itself.</p>
         </div>
 
         <div class="skills-grid">
-          <article class="skill-card reveal">
-            <h3>Programme, Delivery &amp; Quality Leadership</h3>
-            <div class="chips">
+          <details class="skill-card skill-details reveal">
+            <summary class="skill-summary">
+              <h3>Programme, Delivery &amp; Quality Leadership</h3>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="skill-body">
+              <div class="chips">
               <span>Release planning &amp; release gates</span><span>Dependency &amp; risk analysis</span><span>RAID logs</span><span>Readiness reviews &amp; director sign-off</span><span>Capacity planning</span><span>Delivery reporting &amp; KPIs</span><span>Presales &amp; intake</span><span>Vendor &amp; SLA management</span><span>Change management (Remedy ITSM, ECAB)</span><span>Test strategy &amp; QA metrics</span><span>Coverage &amp; quality dashboards</span><span>Hiring, coaching &amp; mentoring</span>
             </div>
-          </article>
+            </div>
+          </details>
 
-          <article class="skill-card reveal">
-            <h3>Release, Platform &amp; DevOps Engineering</h3>
-            <div class="chips">
+          <details class="skill-card skill-details reveal">
+            <summary class="skill-summary">
+              <h3>Release, Platform &amp; DevOps Engineering</h3>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="skill-body">
+              <div class="chips">
               <span>CI/CD pipelines</span><span>Jenkins (2,000+ workflows)</span><span>GitHub Actions (200+ repositories)</span><span>Terraform</span><span>Kubernetes / GKE</span><span>OpenShift</span><span>Helm &amp; Skaffold</span><span>JFrog &amp; Docker</span><span>AWS (ECS, S3, SNS/SQS, CloudWatch)</span><span>GCP (GKE, Secret Manager, Cloud Monitoring)</span><span>Canary rollouts &amp; feature flags</span><span>Zero-downtime migration</span>
             </div>
-          </article>
+            </div>
+          </details>
 
-          <article class="skill-card reveal">
-            <h3>Quality Engineering &amp; Test Architecture</h3>
-            <div class="chips">
+          <details class="skill-card skill-details reveal">
+            <summary class="skill-summary">
+              <h3>Quality Engineering &amp; Test Architecture</h3>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="skill-body">
+              <div class="chips">
               <span>Test automation frameworks</span><span>Test plans &amp; scenarios</span><span>API, contract &amp; integration testing</span><span>REST, SOAP, GraphQL &amp; event-driven</span><span>Selenium, Cypress &amp; Playwright</span><span>Pytest &amp; Robot Framework</span><span>Postman</span><span>K6, JMeter &amp; LoadRunner</span><span>Jira / Zephyr</span><span>Dockerised PostgreSQL test data (pg_dump)</span><span>Interface Agreements &amp; performance SLAs</span><span>Coverage telemetry</span>
             </div>
-          </article>
+            </div>
+          </details>
 
-          <article class="skill-card reveal">
-            <h3>AI, Data &amp; Languages</h3>
-            <div class="chips">
+          <details class="skill-card skill-details reveal">
+            <summary class="skill-summary">
+              <h3>AI, Data &amp; Languages</h3>
+              <span class="role-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="skill-body">
+              <div class="chips">
               <span>Python</span><span>Go</span><span>TypeScript / JavaScript</span><span>Node.js / Express</span><span>React / Material UI</span><span>SQL / PostgreSQL</span><span>Apache Spark ETL</span><span>Looker Studio</span><span>LangChain / LCEL &amp; RAG</span><span>MCP servers &amp; agentic workflows</span><span>LLM root-cause analysis</span><span>AI-assisted development (since 2022)</span>
             </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section class="section section-alt" id="projects">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="mono-label">04 — Selected Work</p>
-          <h2>Things built<br><em>and adopted.</em></h2>
-        </div>
-
-        <div class="projects-grid">
-          <article class="project-card reveal">
-            <div class="project-top">
-              <span class="mono-label">Ford Motors · 2025–present</span>
-              <span class="project-badge">Release Engineering</span>
             </div>
-            <h3>Vehicle-Chipset Firmware Release Train</h3>
-            <p>Own the release train for vehicle-chipset firmware across embedded Linux — bootloader and CAN bus configuration through the Linux kernel to the AOSP-based in-vehicle infotainment (IVI) — per vehicle variant across launch, quarterly milestone, hotfix, stabilisation and CVE-respin branches. Support test and hardware teams with ECU flashing failures, log dumps and pipeline-test debugging.</p>
-            <div class="chips chips-small"><span>Release train</span><span>Embedded Linux</span><span>CAN bus</span><span>AOSP IVI</span><span>Jenkins</span></div>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-top">
-              <span class="mono-label">Telus International · 2021–25</span>
-              <span class="project-badge">Programme Delivery</span>
-            </div>
-            <h3>105-Person Delivery &amp; Release Governance</h3>
-            <p>Ran delivery and operations for a 105-person custom application programme as the vendor-side primary client contact, with 17 direct reports across DevOps, database and test automation. Introduced release gates, risk and dependency analysis, readiness reviews and director sign-off; sustained 99.99% availability for CRM and billing platforms serving 30,000 agents across 5 countries and 2M+ customers through an AWS/OpenShift → GCP/GKE migration.</p>
-            <div class="chips chips-small"><span>Programme delivery</span><span>Release gates</span><span>SOX</span><span>GCP/GKE</span><span>Remedy ITSM</span></div>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-top">
-              <span class="mono-label">Ford Motors · 2025–26</span>
-              <span class="project-badge">Platform / DevOps</span>
-            </div>
-            <h3>Zero-Downtime Jenkins Platform Modernisation</h3>
-            <p>Led end-to-end delivery of a 2,000+ workflow Jenkins platform modernisation serving ~350 engineers — infrastructure-as-code, hundreds of gigabytes of build history migrated, weekend cutover at 99.9% success with one minor post-migration defect.</p>
-            <div class="chips chips-small"><span>Jenkins</span><span>Zero-downtime</span><span>CI/CD</span><span>GKE</span><span>IaC</span></div>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-top">
-              <span class="mono-label">Ford Motors · 2025–26</span>
-              <span class="project-badge">AI / LLM</span>
-            </div>
-            <h3>AI Build-Failure Analysis</h3>
-            <p>LLM/RAG agent pipeline that ingests Jenkins logs, performs root-cause analysis, auto-retriggers transient failures and publishes weekly trend reports. Adopted as daily tooling across the ~350-engineer platform community, with human-in-the-loop approval.</p>
-            <div class="chips chips-small"><span>LangChain</span><span>LCEL</span><span>RAG</span><span>Python</span><span>Jenkins</span></div>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-top">
-              <span class="mono-label">Telus International · 2023</span>
-              <span class="project-badge">Internal Product</span>
-            </div>
-            <h3>Release Management Application</h3>
-            <p>React + Material UI + Node.js + PostgreSQL application that replaced manual approval emails with auditable request-and-approve workflows and compliance reporting — time-to-market down 50%.</p>
-            <div class="chips chips-small"><span>React</span><span>Material UI</span><span>Node.js</span><span>PostgreSQL</span></div>
-          </article>
-
-          <article class="project-card reveal">
-            <div class="project-top">
-              <span class="mono-label">Telus International · 2022–23</span>
-              <span class="project-badge">Developer Tooling</span>
-            </div>
-            <h3>Unit Test Coverage Reporter</h3>
-            <p>Shared GitHub Actions workflow collecting coverage from 200+ repositories into PostgreSQL, with Looker Studio dashboards that gave delivery leads one view of quality and readiness.</p>
-            <div class="chips chips-small"><span>GitHub Actions</span><span>PostgreSQL</span><span>Looker Studio</span></div>
-          </article>
+          </details>
         </div>
       </div>
     </section>
@@ -368,7 +258,7 @@ try {
     <section class="section" id="writing">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="mono-label">05 — Writing</p>
+          <p class="mono-label">03 — Writing</p>
           <h2>Notes, links &amp;<br><em>things worth keeping.</em></h2>
           <p class="section-sub">Occasional notes on delivery engineering, release/platform and quality — published straight from the dashboard.</p>
         </div>
@@ -400,24 +290,38 @@ try {
       <div class="wrap">
         <div class="credentials-layout">
           <div class="credentials-col reveal">
-            <p class="mono-label">{showWriting ? '06' : '05'} — Education</p>
+            <p class="mono-label">{showWriting ? '04' : '03'} — Education</p>
             <h2>Foundations.</h2>
             <div class="edu-list">
-              <article class="edu-card">
-                <p class="edu-degree">Master of Engineering</p>
-                <p class="edu-school">University of Regina · 2014</p>
-                <p class="edu-detail">Electronic Systems · CGPA 8.0</p>
-              </article>
-              <article class="edu-card">
-                <p class="edu-degree">Bachelor of Engineering</p>
-                <p class="edu-school">Bhavnagar University · 2010</p>
-                <p class="edu-detail">Electronics &amp; Communication · Grade 72%</p>
-              </article>
+              <details class="edu-card edu-details reveal">
+                <summary class="edu-summary">
+                  <div>
+                    <p class="edu-degree">Master of Engineering</p>
+                    <p class="edu-school">University of Regina · 2014</p>
+                  </div>
+                  <span class="role-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="edu-body">
+                  <p class="edu-detail">Electronic Systems · CGPA 8.0</p>
+                </div>
+              </details>
+              <details class="edu-card edu-details reveal">
+                <summary class="edu-summary">
+                  <div>
+                    <p class="edu-degree">Bachelor of Engineering</p>
+                    <p class="edu-school">Bhavnagar University · 2010</p>
+                  </div>
+                  <span class="role-toggle" aria-hidden="true"></span>
+                </summary>
+                <div class="edu-body">
+                  <p class="edu-detail">Electronics &amp; Communication · Grade 72%</p>
+                </div>
+              </details>
             </div>
           </div>
 
           <div class="credentials-col reveal">
-            <p class="mono-label">{showWriting ? '07' : '06'} — Certifications</p>
+            <p class="mono-label">{showWriting ? '05' : '04'} — Certifications</p>
             <h2>Always learning.</h2>
             <ul class="cert-list">
               <li><span class="cert-name">Automated Testing for LLMOps</span><span class="cert-meta">DeepLearning.AI · 2026</span></li>
@@ -435,7 +339,7 @@ try {
       <div class="wrap">
         <div class="contact-panel reveal">
           <div class="contact-copy">
-            <p class="mono-label">{showWriting ? '08' : '07'} — Contact</p>
+            <p class="mono-label">{showWriting ? '06' : '05'} — Contact</p>
             <h2>Let’s talk.<br><em>About the work.</em></h2>
             <p>Have a role or a problem worth discussing? Send a note through the form — it lands in my inbox. Hiring for a role? <a class="contact-email" href="/recruiter/">Run the recruiter fit check →</a></p>
             <p>Your details stay between us: no lists, no sharing, no cold calls.</p>

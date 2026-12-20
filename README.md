@@ -14,7 +14,9 @@ Open-source demo live at [souparno.com](https://souparno.com) — built for Soup
 
 | Route | What it is |
 | --- | --- |
-| `/` | One-page resume site + latest writing preview |
+| `/` | Home: hero, collapsible experience cards, collapsible skills, latest writing, credentials, contact |
+| `/leadership/` | Three-lens leadership approach: programme/delivery, release/platform/DevOps, quality/test architecture + AI-enabled engineering (collapsible pillar cards) |
+| `/projects/` | Selected work: six collapsible project cards |
 | `/blog/` | Public list of published notes and links |
 | `/blog/[slug]/` | Published post / link note (Markdown rendered to HTML) |
 | `/rss.xml` | RSS feed of published posts |
@@ -49,7 +51,9 @@ src/
   components/            Header.astro, Footer.astro
   layouts/               Base.astro (head, theme, metadata, JSON-LD, shared scripts)
   pages/
-    index.astro          Home page (content lives here)
+    index.astro          Home page (hero, experience, skills, writing, credentials, contact)
+    leadership.astro     Three-lens leadership approach + AI band (collapsible pillar cards)
+    projects.astro       Selected work (collapsible project cards)
     blog/                Blog list + post detail (SSR)
     how-its-built.astro  Case study page
     recruiter.astro      Conversational recruiter fit check shell

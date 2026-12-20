@@ -25,7 +25,9 @@ vercel --prod --yes
 
 ## Where to change things
 
-- Home page copy/sections: `src/pages/index.astro`.
+- Home page: `src/pages/index.astro` (hero, experience, skills, writing, credentials, contact).
+- Leadership page: `src/pages/leadership.astro`; Projects page: `src/pages/projects.astro`. All major cards use native `<details>/<summary>` collapsible cards (experience, skills, pillars, projects, education).
+- Nav labels: Leadership → `/leadership/`, Projects → `/projects/`; home links still hash for Experience/Skills/Contact.
 - Blog list/detail: `src/pages/blog/index.astro`, `src/pages/blog/[slug].astro`.
 - Admin pages: `src/pages/admin/index.astro` (blog/writing studio, `/admin/`) and `src/pages/admin/settings.astro` (fit rules + resume library + audit log, `/admin/settings/`); tabs in `src/components/AdminNav.astro`; scripts `public/admin.js`, `public/admin-resumes.js`, `public/admin-policy.js`, `public/admin-audit.js`; logout binding lives at the top of `admin.js` so it works on both pages.
 - Post validation/CRUD/draft rules: `src/lib/posts.ts`.

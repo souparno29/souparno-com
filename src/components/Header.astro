@@ -6,6 +6,8 @@ const isHome = pathname === '/' || pathname === '';
 const base = isHome ? '' : '/';
 const isBlog = pathname.startsWith('/blog');
 const isBuilt = pathname.startsWith('/how-its-built');
+const isLeadership = pathname.startsWith('/leadership');
+const isProjects = pathname.startsWith('/projects');
 
 let publishedCount = 0;
 try {
@@ -16,10 +18,10 @@ try {
 const showWriting = publishedCount >= 2;
 
 const links = [
-  { label: 'About', href: `${base}#about`, key: 'about' },
+  { label: 'Leadership', href: '/leadership/', key: 'leadership' },
   { label: 'Experience', href: `${base}#experience`, key: 'experience' },
   { label: 'Skills', href: `${base}#skills`, key: 'skills' },
-  { label: 'Projects', href: `${base}#projects`, key: 'projects' },
+  { label: 'Projects', href: '/projects/', key: 'projects' },
   ...(showWriting ? [{ label: 'Blog', href: '/blog/', key: 'blog' }] : []),
   { label: 'This site', href: '/how-its-built/', key: 'built' },
   { label: 'Contact', href: `${base}#contact`, key: 'contact' },
@@ -40,11 +42,15 @@ const links = [
           class:list={[{
             active:
               (link.key === 'blog' && isBlog) ||
-              (link.key === 'built' && isBuilt),
+              (link.key === 'built' && isBuilt) ||
+              (link.key === 'leadership' && isLeadership) ||
+              (link.key === 'projects' && isProjects),
           }]}
           aria-current={
             (link.key === 'blog' && isBlog) ||
-            (link.key === 'built' && isBuilt)
+            (link.key === 'built' && isBuilt) ||
+            (link.key === 'leadership' && isLeadership) ||
+            (link.key === 'projects' && isProjects)
               ? 'page'
               : undefined
           }
