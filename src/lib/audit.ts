@@ -30,6 +30,8 @@ export interface AuditRecord {
   domain: string;
   tools: string;
   certifications: string;
+  location: string;
+  relocation: string;
   decision: AuditDecision;
   interested: boolean;
   matchedResumeSlug: string;
@@ -80,6 +82,8 @@ function emptyRecord(id: string, now: string): AuditRecord {
     domain: '',
     tools: '',
     certifications: '',
+    location: '',
+    relocation: '',
     decision: '',
     interested: false,
     matchedResumeSlug: '',
@@ -120,6 +124,8 @@ function parseRecord(raw: unknown): AuditRecord | null {
     domain: clean(data.domain, 300),
     tools: clean(data.tools, 400),
     certifications: clean(data.certifications, 400),
+    location: clean(data.location, 140),
+    relocation: clean(data.relocation, 20),
     decision,
     interested: Boolean(data.interested),
     matchedResumeSlug: clean(data.matchedResumeSlug, 80),
@@ -171,6 +177,8 @@ export interface LeadAuditInput {
     domain: string;
     tools: string;
     certifications: string;
+    location?: string;
+    relocation?: string;
   };
   decision: AuditDecision;
   interested: boolean;

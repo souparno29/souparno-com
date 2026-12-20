@@ -102,6 +102,8 @@
       appendField(grid, 'Role', record.roleTitle);
       appendField(grid, 'Role type', record.roleType);
       appendField(grid, 'Work mode', record.workMode);
+      appendField(grid, 'Location', record.location);
+      appendField(grid, 'Relocation', record.relocation === 'yes' ? 'Provided' : record.relocation === 'no' ? 'Not provided' : '');
       appendField(grid, 'Résumé matched', record.matchedResumeTitle || record.matchedResumeSlug);
       appendField(grid, 'Résumé downloaded', record.downloadedResumeTitle
         ? record.downloadedResumeTitle + ' · ' + formatDate(record.resumeDownloadedAt)

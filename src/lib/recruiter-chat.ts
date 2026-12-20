@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { AstroCookies } from 'astro';
 import {
+  classifyLocation,
   evaluateFit,
   matchResume,
   ROLE_TYPE_LABELS,
@@ -37,6 +38,8 @@ export interface Slots {
   domain: string;
   tools: string;
   certifications: string;
+  location: string;
+  relocation: '' | 'yes' | 'no';
 }
 
 export interface ChatState {
@@ -61,7 +64,7 @@ export interface PublicResult {
   headline: string;
   summary: string;
   reasons: string[];
-  resume: { slug: string; title: string; score: number; downloadUrl: string } | null;
+  resume: { slug: string; title: string; downloadUrl: string } | null;
   bookingSlots: string[];
   bookingUrl: string | null;
   contactUrl: string;
@@ -97,6 +100,8 @@ export const EMPTY_SLOTS: Slots = {
   domain: '',
   tools: '',
   certifications: '',
+  location: '',
+  relocation: '',
 };
 
 const SLOT_LIMITS: Record<keyof Slots, number> = {
@@ -110,6 +115,8 @@ const SLOT_LIMITS: Record<keyof Slots, number> = {
   domain: 220,
   tools: 320,
   certifications: 280,
+  location: 140,
+  relocation: 10,
 };
 
 function cleanSlot(value: unknown, max: number): string {
@@ -136,6 +143,9 @@ export function normalizeSlots(input: Partial<Record<keyof Slots, unknown>>): Sl
   slots.domain = cleanSlot(input.domain, SLOT_LIMITS.domain);
   slots.tools = cleanSlot(input.tools, SLOT_LIMITS.tools);
   slots.certifications = cleanSlot(input.certifications, SLOT_LIMITS.certifications);
+  slots.location = cleanSlot(input.location, SLOT_LIMITS.location);
+  const relocation = String(input.relocation || '');
+  slots.relocation = relocation === 'yes' || relocation === 'no' ? relocation : '';
   return slots;
 }
 
@@ -296,12 +306,18 @@ const MISSING_REQUIRED: Array<keyof Slots> = [
   'certifications',
 ];
 
-export function missingSlots(slots: Slots, experienceAnswered = false): Array<keyof Slots | 'typeMode' | 'pay' | 'experience'> {
-  const missing: Array<keyof Slots | 'typeMode' | 'pay' | 'experience'> = [];
+export function missingSlots(slots: Slots, experienceAnswered = false): Array<keyof Slots | 'typeMode' | 'pay' | 'experience' | 'location' | 'relocation'> {
+  const missing: Array<keyof Slots | 'typeMode' | 'pay' | 'experience' | 'location' | 'relocation'> = [];
   if (!slots.roleTitle) missing.push('roleTitle');
   if (!slots.roleType && !slots.workMode) missing.push('typeMode');
   else if (!slots.roleType) missing.push('roleType');
   else if (!slots.workMode) missing.push('workMode');
+  const hybridOrOnsite = slots.workMode === 'hybrid' || slots.workMode === 'onsite';
+  if (hybridOrOnsite) {
+    const locationClass = classifyLocation(slots.location);
+    if (locationClass === 'unknown') missing.push('location');
+    else if (locationClass === 'non-local' && !slots.relocation) missing.push('relocation');
+  }
   if (!slots.payAmount || !slots.payUnit) missing.push('pay');
   const experienceFilled = Boolean(slots.techStack && slots.domain && slots.tools && slots.certifications);
   if (!experienceAnswered && !experienceFilled) missing.push('experience');
@@ -312,7 +328,7 @@ export function isComplete(slots: Slots, experienceAnswered = false): boolean {
   return missingSlots(slots, experienceAnswered).length === 0;
 }
 
-export function nextQuestion(missing: Array<keyof Slots | 'typeMode' | 'pay' | 'experience'>, slots: Slots): string {
+export function nextQuestion(missing: Array<keyof Slots | 'typeMode' | 'pay' | 'experience' | 'location' | 'relocation'>, slots: Slots): string {
   const first = missing[0];
   switch (first) {
     case 'roleTitle':
@@ -323,6 +339,10 @@ export function nextQuestion(missing: Array<keyof Slots | 'typeMode' | 'pay' | '
       return 'Is this Full-time, Contract, or Temporary-FT?';
     case 'workMode':
       return 'Is it Remote, Hybrid, or On-site?';
+    case 'location':
+      return 'Where is the role located? Share the city and province/state.';
+    case 'relocation':
+      return 'That’s outside Vancouver / Metro Vancouver. Is relocation support provided for this role? (Yes or No.)';
     case 'pay':
       if (!slots.payAmount) {
         return 'What is the pay in CAD? Include the unit — for example 160000/year or 85/hour.';
@@ -348,58 +368,33 @@ export function nextQuestion(missing: Array<keyof Slots | 'typeMode' | 'pay' | '
 
 const FAQS: Array<{ test: RegExp; answer: string }> = [
   {
-    test: /\b(adjacent|transferable|equivalent|similar)\b.*\?|\b(does|would|will|is|can)\b.{0,50}\b(aws|gcp|azure|different (?:tech|stack|cloud)|similar (?:tech|stack|role|title)|adjacent)\b.{0,60}\?|\bopen to (?:learning|other|similar|adjacent|transferable)|\bswitch(?:ing)? (?:from|between) (?:gcp|aws|cloud|tech)/i,
-    answer: 'Yes — I evaluate adjacent stacks and titles, not exact keyword matches. Hands-on evidence spans AWS and GCP/GKE, Kubernetes/OpenShift/Docker/Helm, Terraform/AWS CDK, Jenkins/GitHub Actions/JFrog, observability, testing/performance, data and AI tooling, and I treat titles like TPM/Delivery Lead/Engineering Operations Manager, DevOps/Release/Platform Manager, and QA Architect/Quality Lead/Test Lead/Senior–Staff SDET as adjacent. The fit check does not reject a role for naming an adjacent cloud (for example AWS instead of GCP); it matches the closest résumé.',
+    test: /\b(salary|pay expectation|pay expectations|current pay|current salary|how much (?:does|would|will) (?:he|souparno) (?:want|expect)|compensation expectation|minimum (?:pay|rate)|expected (?:salary|rate)|weakness(?:es)?|strength(?:es)?|candid|private (?:thoughts|feelings)|what roles|which roles|roles (?:is|are) (?:he|open)|where (?:is|does) (?:he|souparno)|location|remote|hybrid|on[- ]?site|open to (?:remote|contract|temporary|full|roles)|adjacent|transferable|equivalent|skills|tech stack|tools|years of experience|preferences?)\b.{0,80}\?/i,
+    answer: 'I don’t share personal preferences, expectations or opinions in chat. I can only run the fit check here: share the job description or role details, and I’ll return a fit outcome — yes with a matched résumé / intro-call option, or a polite decline.',
   },
   {
-    test: /\b(what|which)\s+roles?\b|\broles?\s+(are you|is he|open)\b|\bopen\s+to\s+(roles?|what)\b|\blanes?\b/i,
-    answer:
-      'Souparno is open to leadership and senior/staff IC roles across three lanes: Programme & Delivery (Technical Program Manager, Delivery Lead, Engineering Operations Manager) · Quality Engineering (QA Architect, Quality Engineering Lead, Senior/Staff SDET) · Platform & DevOps (DevOps Manager, Release Engineering Manager, Platform/Release Engineer, Senior/Staff DevOps Engineer).',
+    test: /\b(contact|reach|phone|email)\b.{0,40}\?|\bhow (?:can|do) i (?:contact|reach)\b/i,
+    answer: 'For anything outside the fit check, use the contact form on this site (/#contact).',
   },
   {
-    test: /\bremote\b.*\?|hybrid.*\?|on[\s-]?site.*\?|\bis\s+(remote|hybrid|remote-friendly|he|souparno)\b.*\b(remote|hybrid|on[\s-]?site)\b/i,
-    answer: 'Souparno is open to remote, hybrid and on-site roles. The fit depends on role type, arrangement and pay — tell me the role details here and I’ll check automatically.',
-  },
-  {
-    test: /\b(where|location|located|based|time\s*zone)\b/i,
-    answer: 'Souparno is based in British Columbia, Canada (Pacific time) and is remote-friendly.',
-  },
-  {
-    test: /\b(contract|temporary|temp|full[\s-]?time|part[\s-]?time)\b.*\?|\bopen\s+to\s+(contract|temporary|full[\s-]?time|temp)\b/i,
-    answer: 'Souparno is open to full-time, contract and temporary-FT roles. Full-time remote clears at about a 10% bump over current base; hybrid and on-site need a bigger bump. Temporary-FT is the lowest preference, but still reviewed.',
-  },
-  {
-    test: /\b(salary|pay|compensation|rate|expectation|budget)\b.*\?|\bwhat\b.*\b(pay|salary|rate)\b/i,
-    answer: 'The fit check compares the offer against Souparno’s current base and work arrangement automatically. Share role type, arrangement and annual or hourly pay here for a clear answer.',
-  },
-  {
-    test: /\b(skills?|tech(?:nology)?\s+stack|stack|tools?|certifications?|experience)\b.*\?|\bwhat\s+(does|is)\s+(he|souparno)\s+(do|know|work)/i,
-    answer: 'The three lanes are programme/delivery leadership, release/platform/DevOps engineering, and quality engineering/test architecture, with AI-enabled engineering across them. Send the mandatory stack, tools and certifications and I’ll check the fit and pick the closest résumé.',
-  },
-  {
-    test: /\b(resume|cv|résumé|profile)\b/i,
-    answer: 'After a positive fit check, you can download the best-matching résumé directly from this chat.',
-  },
-  {
-    test: /\b(intro|interview|call|meet|meeting|book|booking|schedule|availability)\b/i,
-    answer: 'After a positive fit check, the chat shows a button to book a 30-minute intro call. If booking is unavailable, send a note via the contact form on this site (/#contact) and Souparno will arrange a time.',
-  },
-  {
-    test: /\b(contact|email|reach)\b/i,
-    answer: 'You can reach Souparno through the contact form on this site (/#contact).',
-  },
-  {
-    test: /\b(job description|jd|upload|paste|pdf|docx|word)\b/i,
-    answer: 'Upload a PDF or DOCX job description with the paperclip, paste the JD into the chat, or tell me the role title, type, arrangement, pay and mandatory experience directly.',
+    test: /\b(job description|jd|upload|paste|pdf|docx|word)\b.{0,50}\?|\bhow (?:do|can) i (?:upload|paste|share)\b/i,
+    answer: 'Upload a PDF or DOCX job description with the paperclip, paste the JD into the chat, or share the role title, type, arrangement, pay and mandatory experience directly.',
   },
   {
     test: /\b(who are you|what is this|how does this work|how do you work|what can you do|are you (a )?bot|are you (an? )?(ai|assistant))\b/i,
-    answer:
-      'I’m Souparno’s recruiter fit-check assistant. I only handle job descriptions, role requirements, pay and work arrangement, mandatory experience and intro-call questions. Share a JD or tell me about the role and I’ll check the fit and match the closest résumé.',
+    answer: 'I’m Souparno’s recruiter fit-check assistant. Share a job description or role details and I’ll return a fit outcome — yes with the matched résumé and intro-call option, or a polite decline.',
+  },
+  {
+    test: /\b(resume|cv|résumé)\b/i,
+    answer: 'For a positive fit check, the matched résumé is available through a private download link in the chat.',
+  },
+  {
+    test: /\b(intro|interview|call|meet|meeting|book|booking|schedule|availability|times?|slots?)\b.{0,70}\?|\bhow (?:do|can) i (?:book|schedule|set up)\b/i,
+    answer: 'For a positive fit check, the chat shows available 30-minute intro-call slots or a booking link.',
   },
 ];
 
 function findFaq(text: string): string | null {
+  if (String(text || '').length > 360) return null;
   for (const faq of FAQS) {
     if (faq.test.test(text)) return faq.answer;
   }
@@ -445,7 +440,7 @@ export function screenMessage(
   const missing = missingSlots(state.slots, state.experienceAnswered);
   const expected = missing[0];
   const waitingForFreeText =
-    expected === 'roleTitle' || expected === 'experience' || expected === 'techStack' || expected === 'domain' || expected === 'tools' || expected === 'certifications';
+    expected === 'roleTitle' || expected === 'experience' || expected === 'location' || expected === 'techStack' || expected === 'domain' || expected === 'tools' || expected === 'certifications';
 
   // Long JD-like content always goes to extraction (if it has recruiting signals).
   if (looksLikeJobDescription(value) && !waitingForFreeText) {
@@ -476,6 +471,7 @@ export function screenMessage(
   if (looksLikeJobDescription(value)) return { kind: 'jd' };
 
   // A short answer to the exact next question is allowed without a recruiting keyword.
+  if (expected === 'relocation' && value.length <= 100) return { kind: 'allowed' };
   if (waitingForFreeText && value.length <= 360) return { kind: 'allowed' };
   if (expected === 'typeMode' || expected === 'roleType' || expected === 'workMode' || expected === 'pay') {
     if (parseRoleType(value) || parseWorkMode(value) || parsePayFromText(value).amount || /\b(year|yearly|annual|hour|hourly|per\s+(year|hour))\b/i.test(value)) {
@@ -576,6 +572,25 @@ export function mergeLocalText(state: ChatState, text: string): { changed: boole
     state.experienceAnswered = true;
   }
 
+  if (expected === 'location' && value) {
+    const cleaned = cleanSlot(value.replace(/^(location|based in|city)\s*[:\-]\s*/i, ''), SLOT_LIMITS.location);
+    if (cleaned) {
+      slots.location = cleaned;
+      filled.push('location');
+    }
+  }
+
+  if (expected === 'relocation' && value) {
+    const lower = value.toLowerCase();
+    if (/\b(no|not provided|not offered|no relocation|none|unavailable|unsupported|without)\b/.test(lower) && !/\bnot sure\b/.test(lower)) {
+      slots.relocation = 'no';
+      filled.push('relocation');
+    } else if (/\b(yes|yep|provided|offered|available|supported|assistance|relocation package)\b/.test(lower)) {
+      slots.relocation = 'yes';
+      filled.push('relocation');
+    }
+  }
+
   const expectedFreeText =
     expected === 'roleTitle' || expected === 'techStack' || expected === 'domain' || expected === 'tools' || expected === 'certifications';
   if (expectedFreeText && value) {
@@ -624,6 +639,11 @@ export function mergeExtracted(state: ChatState, fields: Partial<ExtractedJd>): 
   assign('domain', fields.domain);
   assign('tools', fields.tools);
   assign('certifications', fields.certifications);
+  assign('location', fields.location);
+  if (!slots.relocation && (fields.relocation === 'yes' || fields.relocation === 'no')) {
+    slots.relocation = fields.relocation;
+    filled.push('relocation');
+  }
   return { changed: filled.length > 0, filled };
 }
 
@@ -641,6 +661,8 @@ export function toProfile(slots: Slots, allowIncomplete = false): RecruiterProfi
     domain: slots.domain,
     tools: slots.tools,
     certifications: slots.certifications,
+    location: slots.location,
+    relocation: slots.relocation,
   };
 }
 
@@ -666,21 +688,14 @@ function publicOutcome(evaluation: FitEvaluation): Pick<PublicResult, 'decision'
       reasons: [],
     };
   }
-  if (evaluation.decision === 'review') {
-    return {
-      decision: 'review',
-      interested: true,
-      headline: evaluation.headline,
-      summary: 'Temporary full-time is my lowest preference, but I’ll take a look and get back to you.',
-      reasons: ['Temporary-FT sits at the bottom of my list, but I’ll still review it.'],
-    };
-  }
+  // Both standard approvals and Temporary-FT review map to the same public "yes" outcome.
+  // Internal reasoning, preferences, pay thresholds and match scores are never exposed.
   return {
     decision: 'yes',
     interested: true,
-    headline: evaluation.headline,
+    headline: 'Interested — let’s talk',
     summary: 'These details line up with what I’m looking for. Take the closest résumé below, and book a 30-minute intro call if you’d like to talk.',
-    reasons: ['Role type, arrangement, pay and mandatory experience line up with what I’m looking for.'],
+    reasons: [],
   };
 }
 
@@ -694,7 +709,7 @@ export async function stateIsInterested(slots: Slots): Promise<boolean> {
 export async function buildChatResult(profile: RecruiterProfile, sessionId?: string): Promise<PublicResult> {
   const policy = await getRecruiterPolicy();
   const evaluation = evaluateFit(profile, policy);
-  let resume: { slug: string; title: string; score: number; downloadUrl: string } | null = null;
+  let resume: { slug: string; title: string; downloadUrl: string } | null = null;
   if (evaluation.interested) {
     try {
       const library = await listResumesForMatching();
@@ -703,7 +718,6 @@ export async function buildChatResult(profile: RecruiterProfile, sessionId?: str
         resume = {
           slug: match.resume.slug,
           title: match.resume.title,
-          score: match.score,
           downloadUrl: resumeDownloadUrl(match.resume, sessionId),
         };
       }
@@ -728,6 +742,8 @@ export function summariseSlots(slots: Slots): string {
   if (slots.employer) parts.push(`Employer: ${slots.employer}`);
   if (slots.roleType) parts.push(`Type: ${ROLE_TYPE_LABELS[slots.roleType]}`);
   if (slots.workMode) parts.push(`Arrangement: ${WORK_MODE_LABELS[slots.workMode]}`);
+  if (slots.location) parts.push(`Location: ${slots.location}`);
+  if (slots.relocation) parts.push(`Relocation: ${slots.relocation === 'yes' ? 'provided' : 'not provided'}`);
   if (slots.payAmount) parts.push(`Pay: CAD ${Number(slots.payAmount).toLocaleString('en-CA')}${slots.payUnit ? `/${slots.payUnit === 'hourly' ? 'hr' : 'yr'}` : ''}`);
   if (slots.techStack) parts.push(`Tech: ${slots.techStack}`);
   if (slots.domain) parts.push(`Domain: ${slots.domain}`);
@@ -745,8 +761,30 @@ export function parsePayUnitAnswer(text: string): PayUnit | '' {
 }
 
 export function earlyRejectionProfile(slots: Slots): RecruiterProfile | null {
+  if (!slots.roleType) return null;
+  const hybridOrOnsite = slots.workMode === 'hybrid' || slots.workMode === 'onsite';
+  const locationClass = hybridOrOnsite ? classifyLocation(slots.location) : 'local';
+  // If a hybrid/on-site role is outside Vancouver and relocation is not provided,
+  // decline immediately without asking for pay/experience.
+  if (hybridOrOnsite && locationClass === 'non-local' && slots.relocation === 'no') {
+    return {
+      roleTitle: slots.roleTitle || 'Role',
+      roleType: slots.roleType,
+      workMode: slots.workMode as WorkMode,
+      payAmount: Number(slots.payAmount) || 0,
+      payUnit: slots.payUnit || 'yearly',
+      employer: slots.employer,
+      techStack: slots.techStack,
+      domain: slots.domain,
+      tools: slots.tools,
+      certifications: slots.certifications,
+      location: slots.location,
+      relocation: slots.relocation,
+    };
+  }
   if (!slots.payAmount || !slots.payUnit) return null;
-  if (slots.roleType !== 'full-time' && slots.roleType !== 'contract') return null;
+  if (hybridOrOnsite && locationClass === 'unknown') return null;
+  if (hybridOrOnsite && locationClass === 'non-local' && !slots.relocation) return null;
   const workMode: WorkMode = slots.workMode || 'remote'; // remote is the lowest threshold; if below it, every arrangement fails
   return {
     roleTitle: slots.roleTitle || 'Role',
@@ -759,6 +797,8 @@ export function earlyRejectionProfile(slots: Slots): RecruiterProfile | null {
     domain: slots.domain,
     tools: slots.tools,
     certifications: slots.certifications,
+    location: slots.location,
+    relocation: slots.relocation,
   };
 }
 

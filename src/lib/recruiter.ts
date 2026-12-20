@@ -3,6 +3,8 @@ import { ADJACENCY_GROUPS } from './adjacency';
 export type RoleType = 'full-time' | 'contract' | 'temporary-ft';
 export type WorkMode = 'remote' | 'hybrid' | 'onsite';
 export type PayUnit = 'yearly' | 'hourly';
+export type RelocationAnswer = '' | 'yes' | 'no';
+export type LocationClass = 'local' | 'non-local' | 'unknown';
 
 export interface RecruiterProfile {
   roleTitle: string;
@@ -15,6 +17,8 @@ export interface RecruiterProfile {
   domain: string;
   tools: string;
   certifications: string;
+  location?: string;
+  relocation?: RelocationAnswer;
 }
 
 export interface MatchableResume {
@@ -69,6 +73,28 @@ export const MULTIPLIERS: Record<RoleType, Record<WorkMode, number>> = {
 
 export const HOURS_PER_YEAR = 2080;
 export const DEFAULT_BASE_ANNUAL_PAY = 150000;
+// Hybrid/on-site roles outside Vancouver / Metro Vancouver require relocation support
+// AND at least a 30% salary bump over current base (or the role type's normal multiplier, whichever is higher).
+export const RELOCATION_BUMP = 1.3;
+
+/**
+ * Classify a role location relative to Vancouver / Metro Vancouver.
+ * Unknown/province-only answers stay unknown so the chat asks for a city;
+ * anywhere clearly elsewhere is non-local and triggers the relocation question.
+ */
+export function classifyLocation(value: string): LocationClass {
+  const raw = String(value || '').trim();
+  if (!raw) return 'unknown';
+  const text = raw.toLowerCase().replace(/\s+/g, ' ');
+  if (/\bvancouver\s*,?\s*(?:island|wa\b|washington|usa|united states)/i.test(text)) return 'non-local';
+  if (/\b(?:vancouver|metro vancouver|greater vancouver|lower mainland|burnaby|richmond|surrey|coquitlam|port coquitlam|port moody|new westminster|north vancouver|west vancouver|delta|langley|maple ridge|pitt meadows|white rock|bowen island)\b/i.test(text)) {
+    return 'local';
+  }
+  if (/^(bc|b\.c\.|british columbia|canada|remote|hybrid|on[- ]?site|onsite|north america|anywhere|various|multiple|unknown|n\/a|not specified)$/i.test(text.replace(/[.]/g, '').trim())) {
+    return 'unknown';
+  }
+  return 'non-local';
+}
 
 export interface WorkMultipliers {
   remote: number;
@@ -112,7 +138,10 @@ export function formatCad(value: number, decimals = 0): string {
 
 export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy = defaultPolicy()): FitEvaluation {
   const baseAnnual = Number.isFinite(policy.baseAnnualPay) && policy.baseAnnualPay >= 0 ? policy.baseAnnualPay : getBaseAnnualPay();
-  const multiplier = policy.multipliers?.[profile.roleType]?.[profile.workMode] ?? MULTIPLIERS[profile.roleType][profile.workMode];
+  const standardMultiplier = policy.multipliers?.[profile.roleType]?.[profile.workMode] ?? MULTIPLIERS[profile.roleType][profile.workMode];
+  const hybridOrOnsite = profile.workMode === 'hybrid' || profile.workMode === 'onsite';
+  const requiresRelocation = hybridOrOnsite && classifyLocation(profile.location || '') === 'non-local';
+  const multiplier = requiresRelocation ? Math.max(standardMultiplier, RELOCATION_BUMP) : standardMultiplier;
   const offeredAnnual = profile.payUnit === 'hourly' ? profile.payAmount * HOURS_PER_YEAR : profile.payAmount;
   const offeredHourly = offeredAnnual / HOURS_PER_YEAR;
   const thresholdAnnual = Math.round(baseAnnual * multiplier);
@@ -123,6 +152,12 @@ export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy =
   const roleLabel = ROLE_TYPE_LABELS[profile.roleType];
   const modeLabel = WORK_MODE_LABELS[profile.workMode];
   const compLine = `${roleLabel} ${modeLabel.toLowerCase()} requires at least ${formatCad(thresholdAnnual)}/yr equivalent (${formatCad(thresholdHourly, 2)}/hr). Your offer annualises to ${formatCad(offeredAnnual)} (${formatCad(offeredHourly, 2)}/hr) — ${clearsThreshold ? `${formatCad(Math.abs(gapAnnual))} above` : `${formatCad(Math.abs(gapAnnual))} short`}.`;
+
+  const relocationLine = requiresRelocation
+    ? profile.relocation === 'yes'
+      ? `Role is outside Vancouver / Metro Vancouver; relocation support is provided, so it requires at least a ${Math.round((RELOCATION_BUMP - 1) * 100)}% bump over base (${formatCad(Math.round(baseAnnual * RELOCATION_BUMP))}/yr equivalent).`
+      : 'Role is outside Vancouver / Metro Vancouver and relocation support was not confirmed as provided — not a fit.'
+    : '';
 
   const compensation = {
     currency: 'CAD' as const,
@@ -137,6 +172,19 @@ export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy =
     clearsThreshold,
     gapAnnual: Math.round(gapAnnual),
   };
+
+  // Relocation availability is a hard requirement: no relocation support means no move.
+  if (requiresRelocation && profile.relocation !== 'yes') {
+    return {
+      decision: 'no',
+      interested: false,
+      headline: 'Not the right fit right now',
+      summary: 'This role is outside Vancouver / Metro Vancouver and relocation support is not confirmed, so it is not a fit.',
+      priority: profile.roleType === 'full-time' ? 1 : profile.roleType === 'contract' ? 2 : 3,
+      reasons: [relocationLine, compLine],
+      compensation,
+    };
+  }
 
   if (policy.acceptAnyJob) {
     return {
@@ -154,6 +202,18 @@ export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy =
   }
 
   if (profile.roleType === 'temporary-ft' && policy.temporaryFtAlwaysReview) {
+    // A relocation role still has to clear the 30% relocation bump before it gets the usual Temporary-FT review.
+    if (requiresRelocation && !clearsThreshold) {
+      return {
+        decision: 'no',
+        interested: false,
+        headline: 'Not the right fit right now',
+        summary: 'This relocation role does not clear the required salary bump, so it is not a fit right now.',
+        priority: 3,
+        reasons: [relocationLine, compLine],
+        compensation,
+      };
+    }
     return {
       decision: 'review',
       interested: true,
@@ -162,6 +222,7 @@ export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy =
       priority: 3,
       reasons: [
         'Temporary-FT roles are always reviewed rather than auto-rejected.',
+        ...(relocationLine ? [relocationLine] : []),
         compLine,
       ],
       compensation,
@@ -177,6 +238,7 @@ export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy =
       priority: profile.roleType === 'full-time' ? 1 : 2,
       reasons: [
         `${roleLabel} ${modeLabel.toLowerCase()} roles clear at ${formatCad(thresholdAnnual)}/yr equivalent; your offer is above it.`,
+        ...(relocationLine ? [relocationLine] : []),
         compLine,
       ],
       compensation,
@@ -189,7 +251,7 @@ export function evaluateFit(profile: RecruiterProfile, policy: RecruiterPolicy =
     headline: 'Not the right fit right now',
     summary: `The rate is below what a ${roleLabel.toLowerCase()}, ${modeLabel.toLowerCase()} role needs to make sense.`,
     priority: profile.roleType === 'full-time' ? 1 : 2,
-    reasons: [compLine],
+    reasons: [...(relocationLine ? [relocationLine] : []), compLine],
     compensation,
   };
 }

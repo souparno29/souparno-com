@@ -176,7 +176,7 @@ The source lives in a public GitHub repo: `https://github.com/souparno29/souparn
 
 ## Recruiter AI fit check
 
-`/recruiter/` is a conversational fit-check chatbot for recruiters. It replaces a form with a chat that collects: role title, role type (Full-time / Contract / Temporary-FT), work arrangement (Remote / Hybrid / On-site), annual or hourly CAD pay, optional employer, mandatory tech stack, industry domain, mandatory tools and mandatory certifications.
+`/recruiter/` is a conversational fit-check chatbot for recruiters. It replaces a form with a chat that collects: role title, role type (Full-time / Contract / Temporary-FT), work arrangement (Remote / Hybrid / On-site), **location for hybrid/on-site roles**, annual or hourly CAD pay, optional employer, mandatory tech stack, industry domain, mandatory tools and mandatory certifications. The bot starts every new chat by collecting the recruiter's name and recruiting firm.
 
 **Flow**
 1. On every new chat, the bot first asks for the recruiter’s **name** and **recruiting firm/company** (captured in the signed chat state and available for the audit log / booking).
@@ -185,7 +185,7 @@ The source lives in a public GitHub repo: `https://github.com/souparno29/souparn
 4. Recruiter FAQs (roles, locations, contract/temp, pay, résumé, intro call, contact) are answered from static templates with **zero LLM calls**.
 5. Simple slot answers and typed details are parsed locally with **zero LLM calls**.
 6. Only uploaded/pasted/long JD text triggers one OpenCode Go extraction call (strict JSON, max 500 output tokens, 12,000 input chars) to fill the slots.
-7. The deterministic engine evaluates the offer and matches a tagged résumé; the bot asks for missing details one question at a time until the result is ready.
+7. The deterministic engine evaluates the offer, location/relocation rules and matches a tagged résumé; the bot asks for missing details one question at a time until the result is ready.
 
 **Pay policy** (`src/lib/recruiter.ts`; current base from `RECRUITER_BASE_ANNUAL_PAY`, default CAD 150,000/yr; hourly annualised at 2,080 h)
 
@@ -195,7 +195,7 @@ The source lives in a public GitHub repo: `https://github.com/souparno29/souparn
 | Contract | base × 1.20 | base × 1.35 | base × 1.45 |
 | Temporary-FT | always “I’ll take a look” (lowest preference; never auto-rejected) | same | same |
 
-Results are `yes` (interested), `review` (Temporary-FT) or `no` (below threshold). Public results never expose thresholds, gaps or minimum pay expectations — declines are a polite “Thanks, I’ll pass for now”, and only `yes`/`review` get a résumé download and booking/contact action. `RECRUITER_BOOKING_URL` is the public 30-min booking link fallback. Optional `CALENDLY_ACCESS_TOKEN`: when present, positive results fetch real 30-minute slots from the Calendly API (`event_type_available_times`) and the chatbot books the chosen slot through `POST /invitees`, then shows the confirmation plus cancel/reschedule links. If the token is missing/lacks scope or no slots are returned, the result falls back to the public booking link (or contact-form link if no booking link is set).
+Public results expose only three things: a **yes** (matched résumé + optional 30-min intro-call booking), or a **polite decline**. Internal review/pay math, thresholds, gaps, preferences, match scores and reasons are never returned. Registered chatbot FAQs do not answer questions about salary expectations, location, role preferences, strengths/weaknesses, adjacency or personal opinions — they redirect to running the fit check. Only process questions (upload/JD, résumé download, intro-call booking, contact form) get a short answer. `RECRUITER_BOOKING_URL` is the public 30-min booking link fallback. Optional `CALENDLY_ACCESS_TOKEN`: when present, positive results fetch real 30-minute slots from the Calendly API (`event_type_available_times`) and the chatbot books the chosen slot through `POST /invitees`, then shows the confirmation plus cancel/reschedule links. If the token is missing/lacks scope or no slots are returned, the result falls back to the public booking link (or contact-form link if no booking link is set).
 
 ### Skill & title adjacency (no exact-keyword rejection)
 
@@ -205,6 +205,15 @@ Results are `yes` (interested), `review` (Temporary-FT) or `no` (below threshold
 - **Résumé matching:** expands the role/JD query across adjacent groups — e.g. a JD asking for **AWS** also scores evidence in **GCP/GKE/OpenShift/Kubernetes/Terraform**, Jenkins vs GitHub Actions, Selenium vs Playwright, QA Architect vs Test Lead, etc.
 - **Acceptance decision:** tech stack never rejects a role. `evaluateFit` still decides only on role type, work arrangement and pay.
 - **Recruiter FAQ:** “Would he be open to AWS if he has GCP?” is answered from the same adjacency map — without inventing tools not evidenced in the résumé.
+
+### Location & relocation rules (hybrid / on-site)
+
+- **Remote** roles do not ask for location or relocation.
+- **Hybrid / on-site** roles ask for the **role location**. Vancouver / Metro Vancouver / Lower Mainland municipalities are local (Vancouver, Burnaby, Richmond, Surrey, Coquitlam, Port Coquitlam, Port Moody, New Westminster, North/West Vancouver, Delta, Langley, Maple Ridge, Pitt Meadows, White Rock, Bowen Island).
+- Outside that area → the bot asks **whether relocation support is provided**:
+  - **No / not provided** → immediate polite decline, no pay/experience questions.
+  - **Yes** → the offer must clear the relocation pay floor: **max(role type/work mode multiplier, 1.30× base)** — i.e. at least a **30% salary bump** over current base, including for Temporary-FT roles. Local roles keep their normal multipliers.
+- A JD with an explicit location/relocation answer fills these slots automatically; otherwise the chat asks. These rules are internal — public results still only show a yes (matched résumé + intro-call option) or a polite decline, with no thresholds or reasons.
 
 ### Fit-check rules editor
 
