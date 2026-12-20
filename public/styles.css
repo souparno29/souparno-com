@@ -2907,3 +2907,75 @@ h2 em {
   .audit-field strong { text-align: left; }
   .admin-tabs a { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ==========================================================================
+   Recruiter chat — fit the whole page to the desktop viewport (no page scroll)
+   ========================================================================== */
+@media (min-width: 901px) {
+  body.recruiter-route {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  body.recruiter-route .site-header { flex: none; }
+  body.recruiter-route .recruiter-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  body.recruiter-route .recruiter-hero {
+    flex: none;
+    padding: 16px 0 14px;
+  }
+  body.recruiter-route .recruiter-hero .mono-label { margin-bottom: 8px; }
+  body.recruiter-route .recruiter-hero h1 {
+    font-size: clamp(32px, 3.6vw, 48px);
+    margin-bottom: 8px;
+  }
+  body.recruiter-route .recruiter-hero .page-lede {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 760px;
+  }
+  body.recruiter-route .recruiter-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 14px 0 14px;
+    display: flex;
+  }
+  body.recruiter-route .recruiter-section > .wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+  body.recruiter-route .recruiter-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    align-items: stretch;
+  }
+  body.recruiter-route .chat-card {
+    height: 100%;
+    min-height: 0;
+  }
+  body.recruiter-route .chat-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body.recruiter-route .recruiter-aside {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  body.recruiter-route .site-footer {
+    flex: none;
+    padding: 10px 0;
+    font-size: 11px;
+  }
+  body.recruiter-route .chat-composer { flex: none; }
+}
