@@ -9,7 +9,7 @@ import { GREETING } from '../lib/recruiter-chat';
   canonicalPath="/recruiter/"
   recruiterPage={true}
 >
-  <main id="main">
+  <main id="main" class="recruiter-page">
     <section class="page-hero recruiter-hero">
       <div class="wrap">
         <p class="mono-label">For recruiters · AI fit check</p>
@@ -49,7 +49,7 @@ import { GREETING } from '../lib/recruiter-chat';
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8.3-8.3a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.4-7.4"/></svg>
                 <input type="file" id="chat-file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
               </label>
-              <textarea id="chat-input" rows="1" maxlength="12000" placeholder="Paste a JD, upload a PDF/DOCX, or describe the role…" aria-label="Chat message"></textarea>
+              <textarea id="chat-input" rows="1" maxlength="12000" placeholder="Paste a JD or role details…" aria-label="Chat message"></textarea>
               <button class="btn btn-accent chat-send" id="chat-send" type="submit">Send</button>
             </div>
             <p class="chat-note">AI is used only to extract job-description details; uploads are processed in memory and not stored. Unrelated messages are filtered before any AI call. The fit decision itself is deterministic.</p>
